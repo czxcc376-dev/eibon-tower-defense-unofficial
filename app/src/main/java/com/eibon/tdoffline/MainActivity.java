@@ -3,11 +3,15 @@ package com.eibon.tdoffline;
 import android.annotation.SuppressLint;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.webkit.ConsoleMessage;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -27,11 +31,13 @@ import java.io.ByteArrayInputStream;
  * 因此用 WebViewAssetLoader 把 APK 内 assets/www 映射到 https 虚拟主机，
  * 游戏得到正常同源 https 环境，localStorage / fetch / module 全部照常工作，且完全不出网。
  *
- * MOD 运行时以普通 <script> 形式随 play.html 一起加载（见 assets/www/eibon-tower-defense/_mod/mod.js），
- * 保证在游戏自身脚本之后执行，能拿到 window.EibonTD 与 window.EibonUI。
+ * MOD 运行时以普通 <script> 形式随 play.html 一起加载
+ * （assets/www/eibon-tower-defense/_mod/mod.js），保证在游戏脚本之后执行，
+ * 能拿到 window.EibonTD 与 window.EibonUI。
  */
 public class MainActivity extends AppCompatActivity {
 
+    private static final String TAG = "Eibon";
     static final String HOST = "https://appassets.androidplatform.net/";
     /** 与线上完全一致的路径前缀，避免任何相对路径失效 */
     static final String GAME_BASE = HOST + "eibon-tower-defense/";
@@ -54,6 +60,7 @@ public class MainActivity extends AppCompatActivity {
         root.setBackgroundColor(0xFF182B24);
 
         webView = new WebView(this);
+        webView.setBackgroundColor(Color.rgb(24, 43, 36));
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -71,18 +78,39 @@ public class MainActivity extends AppCompatActivity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setTextZoom(100);
+        // 允许从 https 虚拟主机读取本地打包资源
+        settings.setAllowFileAccessFromFileURLs(true);
+        settings.setAllowUniversalAccessFromFileURLs(true);
 
         assetLoader = new OfflineAssetLoader(this);
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage message) {
+                Log.i(TAG, "[js] " + message.message() + " @" + message.lineNumber());
+                return true;
+            }
+        });
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
                 if (!url.startsWith(HOST)) {
                     // 任何外部请求直接掐断：保证完美离线，也不会外发隐私
+                    Log.w(TAG, "BLOCKED " + url);
                     return new WebResourceResponse("text/plain", "utf-8",
                             new ByteArrayInputStream(new byte[0]));
                 }
                 return assetLoader.load(url);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request,
+                                        android.webkit.WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    Log.e(TAG, "main frame error " + request.getUrl() + " " + error.getDescription());
+                }
             }
         });
 
@@ -113,9 +141,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            applyImmersive();
-        }
+        if (hasFocus) applyImmersive();
     }
 
     @Override
@@ -127,9 +153,7 @@ public class MainActivity extends AppCompatActivity {
                         + "if(g&&g.phase==='running'){window.EibonUI.home();return 'menu';}}catch(e){}"
                         + "return 'exit';})()",
                 value -> {
-                    if (value == null || value.contains("exit")) {
-                        finish();
-                    }
+                    if (value == null || value.contains("exit")) finish();
                 });
     }
 
@@ -141,9 +165,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        if (webView != null) {
-            webView.destroy();
-        }
+        if (webView != null) webView.destroy();
         super.onDestroy();
     }
 }
