@@ -34,16 +34,27 @@
   /* ---------------- 原生档位 ---------------- */
 
   function nativeTier() {
+    // 优先本窗口的桥；iframe 内不可见时回退到父窗口
+    const bridges = [];
+    try { if (window.EibonDevice) bridges.push(window.EibonDevice); } catch (e) { /* 忽略 */ }
     try {
-      const host = window.EibonDevice;
-      if (!host || !host.profile) return null;
-      const p = JSON.parse(host.profile());
-      if (!p || !p.tier) return null;
-      state.reason = p.reason || '原生判定';
-      return p.tier;
-    } catch (e) {
-      return null;
+      if (window.parent && window.parent !== window && window.parent.EibonDevice) {
+        bridges.push(window.parent.EibonDevice);
+      }
+    } catch (e) { /* 跨域时忽略 */ }
+
+    for (const host of bridges) {
+      try {
+        if (!host || typeof host.profile !== 'function') continue;
+        const p = JSON.parse(host.profile());
+        if (!p || !p.tier) continue;
+        state.reason = p.reason || '原生判定';
+        return p.tier;
+      } catch (e) {
+        /* 换下一个 */
+      }
     }
+    return null;
   }
 
   /* ---------------- 浏览器侧兜底 ---------------- */
