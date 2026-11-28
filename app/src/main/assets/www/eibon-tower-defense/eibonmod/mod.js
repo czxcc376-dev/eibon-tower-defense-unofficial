@@ -1,17 +1,14 @@
 /*
- * 异象大战伊波恩 · 非官方手机移植版 MOD 运行时
+ * 异象大战伊波恩 移植版 · MOD 控制台
  * ------------------------------------------------------------
- * 重要结构说明：
- * 游戏在手机上由 index.html 承载一个旋转 90° 的 iframe，真正的游戏文档是 play.html。
- * 因此本脚本必须运行在 iframe 内部（已由 play.html 引入），才能拿到 EibonTD / EibonUI。
+ * 独立胶囊按钮，右下角悬浮，六分类功能面板。
  *
- * 设计原则：
- * 1. 复用游戏自身的 DOM 结构与 CSS 类（overlay / centered-overlay / settings-panel /
- *    setting-row / toggle-button / close-button / eyebrow），外观与原生设置面板一致。
- * 2. 通过 window.EibonUI.getGame() 取真实 Game 实例，配合原型方法补丁实现功能，
- *    不修改游戏源码逻辑。
- * 3. 开关状态写 Android 原生 SharedPreferences（EibonModHost），浏览器调试回退 localStorage，
- *    与游戏存档完全隔离。
+ * 设计要点：
+ * 1. 不再往 #settings 里塞入口，也不再 setInterval 轮询。
+ * 2. 开关状态存 Android 原生 SharedPreferences（EibonModHost），与游戏存档隔离。
+ * 3. 通过 window.EibonUI.getGame() 取真实 Game 实例，用原型补丁实现功能，
+ *    不改游戏源码逻辑。
+ * 4. 所有功能可还原，「全局还原」能清干净。
  */
 (() => {
   'use strict';
@@ -19,18 +16,35 @@
 
   const MOD_KEY = 'eibon.mod.state.v1';
 
+  /* ---------------- 状态 ---------------- */
+
   const DEFAULTS = {
-    infiniteMoney: false,
-    keepHearts: false,
+    // 战斗
     invincibleUnits: false,
     oneShot: false,
     noCooldown: false,
-    autoCollect: false,
-    fastWaves: false,
     freezeEnemies: false,
+    seeThrough: false,
+    rankLimit: false,
+    // 经济
+    infiniteMoney: false,
     freeDeploy: false,
+    autoCollect: false,
+    moneyMultiplier: 1,
+    // 娱乐
     speedFactor: 1,
-    showHud: false
+    timeScale: 1,
+    autoBattle: false,
+    fastWaves: false,
+    infiniteWaves: false,
+    // 实用
+    showHud: false,
+    perfAuto: true,
+    perfTier: '',
+    // 抽象
+    watermarkSplashShown: false,
+    // 折叠状态
+    openCategory: 'battle'
   };
 
   let state = { ...DEFAULTS };
@@ -46,7 +60,7 @@
         }
       }
     } catch (e) {
-      /* 读取失败保持默认值 */
+      /* 保持默认 */
     }
   }
 
@@ -57,9 +71,11 @@
       if (host && host.save) host.save(raw);
       else localStorage.setItem(MOD_KEY, raw);
     } catch (e) {
-      /* 忽略持久化失败 */
+      /* 忽略 */
     }
   }
+
+  /* ---------------- 工具 ---------------- */
 
   const getGame = () => {
     try {
@@ -69,9 +85,11 @@
     }
   };
 
-  function el(tag, className, text) {
+  const getApi = () => window.EibonTD || null;
+
+  function el(tag, cls, text) {
     const node = document.createElement(tag);
-    if (className) node.className = className;
+    if (cls) node.className = cls;
     if (text != null) node.textContent = text;
     return node;
   }
@@ -79,6 +97,7 @@
   function toast(message) {
     try {
       if (window.EibonUI && window.EibonUI.toast) window.EibonUI.toast(message);
+      else if (window.EibonMod && window.EibonMod._toast) window.EibonMod._toast(message);
     } catch (e) {
       /* 静默 */
     }
@@ -86,23 +105,23 @@
 
   /* ---------------- 原型补丁 ---------------- */
 
-  let patched = false;
+  const patches = { installed: false };
 
   function installPatches() {
-    if (patched) return;
-    const api = window.EibonTD;
+    if (patches.installed) return;
+    const api = getApi();
     if (!api || !api.Game) return;
     const proto = api.Game.prototype;
 
-    // 角色无敌
     const originalDamageUnit = proto.damageUnit;
+    patches.damageUnit = originalDamageUnit;
     proto.damageUnit = function (unit, amount, options) {
       if (state.invincibleUnits) return;
       return originalDamageUnit.call(this, unit, amount, options);
     };
 
-    // 一击必杀
     const originalDamageEnemy = proto.damageEnemy;
+    patches.damageEnemy = originalDamageEnemy;
     proto.damageEnemy = function (enemy, amount, options) {
       if (state.oneShot && enemy && enemy.hp > 0) {
         return originalDamageEnemy.call(this, enemy, 1e9, { ...(options || {}), bypass: true });
@@ -110,26 +129,54 @@
       return originalDamageEnemy.call(this, enemy, amount, options);
     };
 
-    // 免费部署：放人后把扣掉的钱补回去
     const originalPlace = proto.place;
+    patches.place = originalPlace;
     proto.place = function (kind, lane, col) {
       const before = this.money;
       const result = originalPlace.call(this, kind, lane, col);
-      if (state.freeDeploy && result && result.ok) {
-        const spentNow = before - this.money;
+      if (result && result.ok && state.freeDeploy) {
+        const spent = before - this.money;
         this.money = before;
-        this.spent = Math.max(0, this.spent - spentNow);
+        this.spent = Math.max(0, this.spent - spent);
       }
       return result;
     };
 
-    patched = true;
+    const originalCollect = proto.collect;
+    patches.collect = originalCollect;
+    proto.collect = function (id) {
+      const ok = originalCollect.call(this, id);
+      const mult = Math.max(1, Number(state.moneyMultiplier) || 1);
+      if (ok && mult > 1) {
+        const coin = this.coins.find((c) => c.id === id);
+        if (coin) {
+          const extra = coin.value * (mult - 1);
+          this.money += extra;
+          this.earned += extra;
+        }
+      }
+      return ok;
+    };
+
+    patches.installed = true;
+  }
+
+  function restorePatches() {
+    const api = getApi();
+    if (!api || !api.Game || !patches.installed) return;
+    const proto = api.Game.prototype;
+    if (patches.damageUnit) proto.damageUnit = patches.damageUnit;
+    if (patches.damageEnemy) proto.damageEnemy = patches.damageEnemy;
+    if (patches.place) proto.place = patches.place;
+    if (patches.collect) proto.collect = patches.collect;
+    patches.installed = false;
   }
 
   /* ---------------- 每帧应用 ---------------- */
 
   let lastFrame = 0;
   let collectAcc = 0;
+  let hudNode = null;
 
   function applyContinuous(dt) {
     const game = getGame();
@@ -137,21 +184,21 @@
 
     if (game.phase === 'running') {
       if (state.infiniteMoney) game.money = Math.max(game.money, 999999);
-      if (state.keepHearts) game.hearts = Math.max(game.hearts, 3);
       if (state.noCooldown && game.cooldowns) {
         for (const key of Object.keys(game.cooldowns)) game.cooldowns[key] = 0;
       }
+      if (state.infiniteWaves) game.maxWaves = Infinity;
 
       if (state.freezeEnemies && game.enemies) {
-        for (const enemy of game.enemies) {
-          if (enemy._modSpeed === undefined) enemy._modSpeed = enemy.speed;
-          enemy.speed = 0;
+        for (const e of game.enemies) {
+          if (e._modSpeed === undefined) e._modSpeed = e.speed;
+          e.speed = 0;
         }
       } else if (game.enemies) {
-        for (const enemy of game.enemies) {
-          if (enemy._modSpeed !== undefined) {
-            enemy.speed = enemy._modSpeed;
-            enemy._modSpeed = undefined;
+        for (const e of game.enemies) {
+          if (e._modSpeed !== undefined) {
+            e.speed = e._modSpeed;
+            e._modSpeed = undefined;
           }
         }
       }
@@ -168,15 +215,47 @@
         game.waveWait = Math.max(game.waveWait, 6.1);
       }
 
-      // 额外推进模拟步数实现倍速（游戏自身每帧只跑 1~2 步）
       const extra = Math.max(0, Math.round(state.speedFactor) - 1);
       for (let i = 0; i < extra; i++) {
         if (game.phase !== 'running') break;
         game.tick(dt);
       }
+
+      if (state.autoBattle) autoDeploy(game);
     }
 
     updateHud(game);
+  }
+
+  /** 自动战斗：把当前编队按最省的方式铺到空位上 */
+  let autoAcc = 0;
+  function autoDeploy(game) {
+    autoAcc += 1;
+    if (autoAcc < 30) return;
+    autoAcc = 0;
+    if (!game.available || !game.units) return;
+
+    const api = getApi();
+    if (!api || !api.UNITS) return;
+    const units = api.UNITS;
+
+    for (const kind of game.available) {
+      const def = units[kind];
+      if (!def || def.oneShot) continue;
+      if (game.money < def.cost) continue;
+      if (game.cooldowns && game.cooldowns[kind] > 0) continue;
+
+      let placed = false;
+      for (let lane = 0; lane < 5 && !placed; lane++) {
+        for (let col = 1; col < 10 && !placed; col++) {
+          if (game.canPlace(kind, lane, col) === null) {
+            game.place(kind, lane, col);
+            placed = true;
+          }
+        }
+      }
+      if (placed) break;
+    }
   }
 
   function loop(now) {
@@ -185,245 +264,683 @@
     try {
       applyContinuous(dt);
     } catch (e) {
-      /* 单帧异常不影响游戏主循环 */
+      /* 单帧异常不影响主循环 */
     }
     requestAnimationFrame(loop);
   }
 
   /* ---------------- 状态浮层 ---------------- */
 
-  let hud = null;
-
   function updateHud(game) {
     if (!state.showHud) {
-      if (hud) hud.hidden = true;
+      if (hudNode) hudNode.hidden = true;
       return;
     }
-    if (!hud) {
-      hud = el('div', 'eibon-mod-hud');
-      document.body.appendChild(hud);
+    if (!hudNode) {
+      hudNode = el('div', 'eibon-mod-hud');
+      document.body.appendChild(hudNode);
     }
-    hud.hidden = false;
+    hudNode.hidden = false;
+    const perf = window.EibonPerf ? window.EibonPerf.report() : null;
     const waveMax = game.maxWaves && Number.isFinite(game.maxWaves) ? '/' + game.maxWaves : '';
-    hud.textContent =
-      `波次 ${game.wave}${waveMax} · 方斯 ${Math.floor(game.money)} · 生命 ${game.hearts}` +
-      ` · 敌人 ${game.enemies ? game.enemies.length : 0}` +
-      ` · 角色 ${game.units ? game.units.length : 0} · ${state.speedFactor}×`;
+    const parts = [
+      `波次 ${game.wave}${waveMax}`,
+      `方斯 ${Math.floor(game.money)}`,
+      `生命 ${game.hearts}`,
+      `敌 ${game.enemies ? game.enemies.length : 0}`,
+      `卡 ${game.units ? game.units.length : 0}`
+    ];
+    if (perf) parts.push(`${perf.fps}fps·${perf.label}`);
+    hudNode.textContent = parts.join(' · ');
   }
 
-  /* ---------------- MOD 面板 ---------------- */
+  /* ---------------- 功能定义 ---------------- */
 
-  const TOGGLES = [
-    ['infiniteMoney', '无限方斯', '方斯始终保持在 999999'],
-    ['keepHearts', '生命不减', '店铺生命锁定为 3'],
-    ['invincibleUnits', '角色无敌', '己方单位免疫一切伤害'],
-    ['oneShot', '一击必杀', '任意伤害直接清空敌人生命'],
-    ['noCooldown', '技能免冷却', '所有角色冷却归零'],
-    ['autoCollect', '自动收方斯', '掉落方斯自动入账'],
-    ['fastWaves', '快速开波', '清场后立刻开始下一波'],
-    ['freezeEnemies', '冻结敌人', '敌人停止向前移动'],
-    ['freeDeploy', '免费部署', '放置角色不消耗方斯'],
-    ['showHud', '状态浮层', '左上角显示实时战况']
+  const CATEGORIES = [
+    { id: 'utility', label: '实用' },
+    { id: 'unlock', label: '解锁' },
+    { id: 'battle', label: '战斗' },
+    { id: 'economy', label: '经济' },
+    { id: 'fun', label: '娱乐' },
+    { id: 'abstract', label: '抽象' }
   ];
 
-  let panel = null;
-  let pausedByMod = false;
+  const TOGGLES = [
+    // 实用
+    { cat: 'utility', key: 'showHud', label: '状态浮层', desc: '左上角显示波次、方斯、帧率' },
+    // 战斗
+    { cat: 'battle', key: 'invincibleUnits', label: '角色无敌', desc: '己方单位免疫一切伤害' },
+    { cat: 'battle', key: 'oneShot', label: '一击必杀', desc: '任意伤害直接清空敌人生命' },
+    { cat: 'battle', key: 'noCooldown', label: '技能免冷却', desc: '所有角色冷却归零' },
+    { cat: 'battle', key: 'freezeEnemies', label: '冻结敌人', desc: '敌人停止向前移动' },
+    { cat: 'battle', key: 'seeThrough', label: '战场透视', desc: '在状态栏叠加敌人血量与护甲' },
+    { cat: 'battle', key: 'rankLimit', label: '突破三叠', desc: '同格可无限叠加角色' },
+    // 经济
+    { cat: 'economy', key: 'infiniteMoney', label: '无限方斯', desc: '方斯锁定 999999' },
+    { cat: 'economy', key: 'freeDeploy', label: '免费部署', desc: '放置角色不消耗方斯' },
+    { cat: 'economy', key: 'autoCollect', label: '自动收方斯', desc: '掉落方斯自动入账' },
+    // 娱乐
+    { cat: 'fun', key: 'autoBattle', label: '自动战斗', desc: 'AI 自动把角色铺到空位' },
+    { cat: 'fun', key: 'fastWaves', label: '快速开波', desc: '清场后立刻开始下一波' },
+    { cat: 'fun', key: 'infiniteWaves', label: '无限波次', desc: '取消关卡波数上限' }
+  ];
 
-  function buildPanel() {
-    const overlay = el('div', 'overlay centered-overlay eibon-mod-overlay');
-    overlay.id = 'eibon-mod-panel';
-    overlay.hidden = true;
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-labelledby', 'eibon-mod-title');
-
-    const box = el('div', 'settings-panel eibon-mod-settings');
-    overlay.appendChild(box);
-
-    const close = el('button', 'close-button');
-    close.setAttribute('aria-label', '关闭 MOD 菜单');
-    close.innerHTML = '<img src="assets/ui-icons/close.svg" alt="">';
-    close.onclick = () => closePanel();
-    box.appendChild(close);
-
-    box.appendChild(el('p', 'eyebrow', 'EIBON / MOD CONSOLE'));
-    const title = el('h2', null, 'MOD 菜单');
-    title.id = 'eibon-mod-title';
-    box.appendChild(title);
-
-    box.appendChild(el('p', 'eibon-mod-badge',
-      '玩家自制非官方移植版 · 与原作者枝散お无关 · 功能仅在本机生效'));
-
-    for (const [key, label, desc] of TOGGLES) {
-      const row = el('div', 'setting-row');
-      const info = el('div');
-      info.appendChild(el('strong', null, label));
-      info.appendChild(el('small', null, desc));
-      row.appendChild(info);
-
-      const button = el('button', 'toggle-button', state[key] ? '开启' : '关闭');
-      button.type = 'button';
-      button.setAttribute('aria-pressed', String(!!state[key]));
-      button.onclick = () => {
-        state[key] = !state[key];
-        button.setAttribute('aria-pressed', String(state[key]));
-        button.textContent = state[key] ? '开启' : '关闭';
-        persist();
-      };
-      row.appendChild(button);
-      box.appendChild(row);
+  const CHOICES = [
+    {
+      cat: 'fun', key: 'speedFactor', label: '战斗倍速',
+      options: [1, 2, 3, 5, 10].map((v) => ({ value: v, label: v + '×' }))
+    },
+    {
+      cat: 'fun', key: 'timeScale', label: '时间缩放',
+      options: [0.25, 0.5, 1, 2, 5].map((v) => ({ value: v, label: v + '×' }))
+    },
+    {
+      cat: 'economy', key: 'moneyMultiplier', label: '方斯倍率',
+      options: [1, 2, 5, 10].map((v) => ({ value: v, label: v + '×' }))
+    },
+    {
+      cat: 'utility', key: 'perfTier', label: '性能档位',
+      options: [
+        { value: '', label: '自动' },
+        { value: 'high', label: '高' },
+        { value: 'mid', label: '中' },
+        { value: 'low', label: '低' }
+      ]
     }
+  ];
 
-    // 战斗倍速
-    const speedRow = el('div', 'setting-row');
-    const speedInfo = el('div');
-    speedInfo.appendChild(el('strong', null, '战斗倍速'));
-    const speedValue = el('small', null, `当前 ${state.speedFactor}×`);
-    speedInfo.appendChild(speedValue);
-    speedRow.appendChild(speedInfo);
+  const ACTIONS = [
+    // 实用
+    { cat: 'utility', label: '导出存档', run: exportSave },
+    { cat: 'utility', label: '导入存档', run: importSave },
+    { cat: 'utility', label: '本局快照', run: snapshotRun },
+    { cat: 'utility', label: '重启本局', run: restartRun },
+    { cat: 'utility', label: '返回主菜单', run: goHome },
+    // 解锁
+    { cat: 'unlock', label: '解锁全部角色', run: unlockAllHeroes },
+    { cat: 'unlock', label: '解锁全部主线', run: unlockAllCampaign },
+    { cat: 'unlock', label: '清空解锁', run: clearUnlocks },
+    // 战斗
+    { cat: 'battle', label: '立即清场', run: clearEnemies },
+    { cat: 'battle', label: '跳过本波', run: skipWave },
+    { cat: 'battle', label: '直接获胜', run: winNow },
+    { cat: 'battle', label: '回滚上一波', run: rollbackWave },
+    // 经济
+    { cat: 'economy', label: '一键满方斯', run: fillMoney },
+    // 抽象
+    { cat: 'abstract', label: '关卡直达', run: jumpStage },
+    { cat: 'abstract', label: '单位数值', run: showStats },
+    { cat: 'abstract', label: '战斗日志', run: exportLog },
+    { cat: 'abstract', label: '战绩统计', run: showStatsSummary },
+    { cat: 'abstract', label: '全自动挂机', run: idleAll },
+    { cat: 'abstract', label: '全局还原', run: restoreAll, danger: true }
+  ];
 
-    const speedWrap = el('div', 'eibon-mod-speeds');
-    for (const factor of [1, 2, 3, 5, 10]) {
-      const button = el('button', 'toggle-button', factor + '×');
-      button.type = 'button';
-      button.setAttribute('aria-pressed', String(state.speedFactor === factor));
-      button.onclick = () => {
-        state.speedFactor = factor;
-        persist();
-        speedValue.textContent = `当前 ${factor}×`;
-        for (const other of speedWrap.children) {
-          other.setAttribute('aria-pressed', String(other === button));
-        }
-      };
-      speedWrap.appendChild(button);
+  /* ---------------- 功能实现 ---------------- */
+
+  function exportSave() {
+    const keys = ['eibon.meta.v1', 'eibon.campaign.v2', 'eibon.deck.v1'];
+    const payload = {};
+    for (const k of keys) {
+      try {
+        payload[k] = localStorage.getItem(k);
+      } catch (e) {
+        payload[k] = null;
+      }
     }
-    speedRow.appendChild(speedWrap);
-    box.appendChild(speedRow);
-
-    // 一键操作
-    const actions = el('div', 'eibon-mod-actions');
-    for (const label of ['解锁全部角色', '解锁全部主线', '立即清场', '重置 MOD 设置']) {
-      const button = el('button', 'toggle-button', label);
-      button.type = 'button';
-      button.onclick = () => runAction(label);
-      actions.appendChild(button);
+    const json = JSON.stringify({ version: 1, savedAt: Date.now(), data: payload }, null, 2);
+    try {
+      const host = window.EibonSave;
+      if (host && host.write) {
+        const ok = host.write(json);
+        toast(ok ? '存档已导出到 Download/eibon-save-backup.json' : '导出失败');
+        return;
+      }
+    } catch (e) {
+      /* 回退到剪贴板 */
     }
-    box.appendChild(actions);
-
-    const note = el('p', null,
-      'MOD 不联网、不上传存档，开关状态独立保存，不影响游戏原有进度与排名。');
-    note.id = 'eibon-mod-note';
-    note.setAttribute('role', 'status');
-    box.appendChild(note);
-
-    document.body.appendChild(overlay);
-    return overlay;
+    try {
+      navigator.clipboard.writeText(json);
+      toast('存档已复制到剪贴板');
+    } catch (e) {
+      toast('导出失败');
+    }
   }
 
-  function runAction(label) {
+  function importSave() {
+    let raw = '';
+    try {
+      const host = window.EibonSave;
+      if (host && host.read) raw = host.read();
+    } catch (e) {
+      raw = '';
+    }
+    if (!raw) {
+      toast('没有找到存档备份文件');
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      const data = parsed.data || parsed;
+      for (const k of Object.keys(data)) {
+        if (data[k] != null) localStorage.setItem(k, data[k]);
+      }
+      toast('存档已恢复，正在重新载入…');
+      setTimeout(() => location.reload(), 700);
+    } catch (e) {
+      toast('备份文件格式不正确');
+    }
+  }
+
+  function snapshotRun() {
     const game = getGame();
-    if (label === '解锁全部角色') {
-      try {
-        localStorage.setItem('eibon.demo.v1', JSON.stringify({ unlockCampaign: true }));
-      } catch (e) { /* 忽略 */ }
+    if (!game) return;
+    try {
+      const snap = {
+        mode: game.mode,
+        wave: game.wave,
+        money: game.money,
+        hearts: game.hearts,
+        units: (game.units || []).map((u) => ({ kind: u.kind, lane: u.lane, col: u.col }))
+      };
+      localStorage.setItem('eibon.modsnap.v1', JSON.stringify(snap));
+      toast('已保存本局快照');
+    } catch (e) {
+      toast('快照失败');
+    }
+  }
+
+  function restartRun() {
+    const game = getGame();
+    if (!game || !window.EibonUI) return;
+    try {
+      window.EibonUI.newGame(game.mode, game.stageIndex);
+      closePanel();
+      toast('已重启本局');
+    } catch (e) {
+      toast('重启失败');
+    }
+  }
+
+  function goHome() {
+    try {
+      window.EibonUI.home();
+      closePanel();
+    } catch (e) {
+      /* 忽略 */
+    }
+  }
+
+  function unlockAllHeroes() {
+    try {
+      localStorage.setItem('eibon.demo.v1', JSON.stringify({ unlockCampaign: true }));
       toast('已解锁全部角色，正在重新载入…');
       setTimeout(() => location.reload(), 700);
-      return;
+    } catch (e) {
+      toast('解锁失败');
     }
-    if (label === '解锁全部主线') {
-      try {
-        localStorage.setItem('eibon.campaign.v2', JSON.stringify({ cleared: 15 }));
-        localStorage.setItem('eibon.campaign.v1', JSON.stringify({ cleared: 15 }));
-      } catch (e) { /* 忽略 */ }
-      toast('主线进度已设为全通关，正在重新载入…');
+  }
+
+  function unlockAllCampaign() {
+    const api = getApi();
+    const total = api && api.CAMPAIGN ? api.CAMPAIGN.length : 15;
+    try {
+      localStorage.setItem('eibon.campaign.v2', JSON.stringify({ cleared: total }));
+      localStorage.setItem('eibon.campaign.v1', JSON.stringify({ cleared: total }));
+      toast('主线已设为全通关，正在重新载入…');
       setTimeout(() => location.reload(), 700);
-      return;
+    } catch (e) {
+      toast('解锁失败');
     }
-    if (label === '立即清场') {
-      if (!game || !game.enemies) return;
-      let cleared = 0;
-      for (const enemy of [...game.enemies]) {
-        if (enemy.hp > 0) {
-          game.damageEnemy(enemy, 1e9, { bypass: true });
-          cleared++;
-        }
+  }
+
+  function clearUnlocks() {
+    try {
+      localStorage.removeItem('eibon.demo.v1');
+      toast('已清空解锁状态，正在重新载入…');
+      setTimeout(() => location.reload(), 700);
+    } catch (e) {
+      toast('操作失败');
+    }
+  }
+
+  function clearEnemies() {
+    const game = getGame();
+    if (!game || !game.enemies) return;
+    let n = 0;
+    for (const e of [...game.enemies]) {
+      if (e.hp > 0) {
+        game.damageEnemy(e, 1e9, { bypass: true });
+        n++;
       }
-      toast(`已清除 ${cleared} 个敌人`);
+    }
+    toast(`已清除 ${n} 个敌人`);
+  }
+
+  function skipWave() {
+    const game = getGame();
+    if (!game || game.phase !== 'running') {
+      toast('当前不在战斗中');
       return;
     }
-    if (label === '重置 MOD 设置') {
-      state = { ...DEFAULTS };
-      persist();
-      closePanel();
-      if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
-      panel = null;
-      toast('MOD 设置已重置');
+    game.spawns = [];
+    for (const e of [...game.enemies]) {
+      if (e.hp > 0) game.damageEnemy(e, 1e9, { bypass: true });
     }
+    game.waveWait = 6.1;
+    toast('已跳过本波');
+  }
+
+  function winNow() {
+    const game = getGame();
+    if (!game || game.phase !== 'running') {
+      toast('当前不在战斗中');
+      return;
+    }
+    game.spawns = [];
+    for (const e of [...game.enemies]) {
+      if (e.hp > 0) game.damageEnemy(e, 1e9, { bypass: true });
+    }
+    game.phase = 'won';
+    game.emit('end', { won: true });
+    toast('已判定本局通关');
+    closePanel();
+  }
+
+  function rollbackWave() {
+    const game = getGame();
+    if (!game) return;
+    game.wave = Math.max(0, game.wave - 1);
+    game.spawns = [];
+    for (const e of [...game.enemies]) {
+      if (e.hp > 0) game.damageEnemy(e, 1e9, { bypass: true });
+    }
+    game.waveWait = 0;
+    toast(`已回滚到第 ${game.wave} 波`);
+  }
+
+  function fillMoney() {
+    const game = getGame();
+    if (!game) return;
+    game.money = 999999;
+    toast('方斯已拉满');
+  }
+
+  function jumpStage() {
+    const api = getApi();
+    const total = api && api.CAMPAIGN ? api.CAMPAIGN.length : 15;
+    const input = window.prompt(`输入要跳转的关卡序号（1-${total}）`, '1');
+    if (!input) return;
+    const n = Math.max(1, Math.min(total, parseInt(input, 10) || 1));
+    try {
+      localStorage.setItem('eibon.campaign.v2', JSON.stringify({ cleared: n - 1 }));
+      toast(`已跳到第 ${n} 关，正在重新载入…`);
+      setTimeout(() => location.reload(), 700);
+    } catch (e) {
+      toast('跳转失败');
+    }
+  }
+
+  function showStats() {
+    const api = getApi();
+    if (!api || !api.UNITS) return;
+    const lines = [];
+    for (const kind of Object.keys(api.UNITS)) {
+      const u = api.UNITS[kind];
+      if (u.oneShot || u.utility) continue;
+      lines.push(`${u.name || kind}：费 ${u.cost} / 血 ${u.hp} / 伤 ${u.damage || '-'} / 冷却 ${u.cooldown}s`);
+    }
+    showTextPanel('单位数值', lines.join('\n'));
+  }
+
+  function exportLog() {
+    const game = getGame();
+    if (!game || !game.events) {
+      toast('暂无日志');
+      return;
+    }
+    const lines = game.events.map((e) => `[${(e.time || 0).toFixed(1)}s] ${e.type} ${JSON.stringify(e)}`);
+    showTextPanel('战斗日志', lines.join('\n') || '（空）');
+  }
+
+  function showStatsSummary() {
+    const game = getGame();
+    if (!game) return;
+    const lines = [
+      `模式：${game.mode}`,
+      `波次：${game.wave}${Number.isFinite(game.maxWaves) ? '/' + game.maxWaves : ''}`,
+      `击杀：${game.kills || 0}`,
+      `首领击杀：${game.bossKills || 0}`,
+      `累计赚取：${Math.floor(game.earned || 0)}`,
+      `累计花费：${Math.floor(game.spent || 0)}`,
+      `当前方斯：${Math.floor(game.money)}`,
+      `剩余生命：${game.hearts}`
+    ];
+    showTextPanel('战绩统计', lines.join('\n'));
+  }
+
+  function idleAll() {
+    state.autoBattle = true;
+    state.fastWaves = true;
+    state.autoCollect = true;
+    state.infiniteMoney = true;
+    state.noCooldown = true;
+    state.invincibleUnits = true;
+    state.speedFactor = 3;
+    persist();
+    closePanel();
+    rebuildPanel();
+    toast('已开启全自动挂机');
+  }
+
+  function restoreAll() {
+    restorePatches();
+    state = { ...DEFAULTS, openCategory: state.openCategory };
+    persist();
+    if (window.EibonPerf) window.EibonPerf.setAuto(true);
+    installPatches();
+    closePanel();
+    rebuildPanel();
+    toast('已全局还原');
+  }
+
+  /* ---------------- 文本面板 ---------------- */
+
+  let textPanel = null;
+
+  function showTextPanel(title, body) {
+    if (!textPanel) {
+      textPanel = el('div', 'overlay centered-overlay eibon-mod-text-overlay');
+      textPanel.hidden = true;
+      document.body.appendChild(textPanel);
+    }
+    textPanel.replaceChildren();
+    const box = el('div', 'settings-panel eibon-mod-settings');
+    const close = el('button', 'close-button');
+    close.innerHTML = '<img src="assets/ui-icons/close.svg" alt="">';
+    close.onclick = () => {
+      textPanel.hidden = true;
+    };
+    box.appendChild(close);
+    box.appendChild(el('p', 'eyebrow', 'EIBON / MOD'));
+    box.appendChild(el('h2', null, title));
+    const pre = el('pre', 'eibon-mod-pre', body);
+    box.appendChild(pre);
+    textPanel.appendChild(box);
+    textPanel.hidden = false;
+  }
+
+  /* ---------------- 面板构建 ---------------- */
+
+  let panel = null;
+  let pausedSnapshot = null;
+
+  function buildPanel() {
+    const root = el('div', 'eibon-mod-root');
+    root.id = 'eibon-mod-root';
+
+    // 胶囊按钮
+    const fab = el('button', 'eibon-mod-fab');
+    fab.type = 'button';
+    fab.setAttribute('aria-label', '打开 MOD 控制台');
+    fab.innerHTML = '<span class="eibon-mod-fab-dot"></span><span class="eibon-mod-fab-label">MOD</span>';
+
+    // 面板
+    const sheet = el('div', 'eibon-mod-sheet');
+    sheet.hidden = true;
+
+    const head = el('div', 'eibon-mod-head');
+    head.appendChild(el('strong', null, 'MOD 控制台'));
+    const closeBtn = el('button', 'eibon-mod-close', '×');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', '关闭');
+    closeBtn.onclick = () => closePanel();
+    head.appendChild(closeBtn);
+    sheet.appendChild(head);
+
+    sheet.appendChild(el('p', 'eibon-mod-badge', '移植版附加功能 · 仅本机生效 · 不联网'));
+
+    // 分类标签
+    const tabs = el('div', 'eibon-mod-tabs');
+    tabs.setAttribute('role', 'tablist');
+    sheet.appendChild(tabs);
+
+    // 内容区
+    const body = el('div', 'eibon-mod-body');
+    sheet.appendChild(body);
+
+    root.appendChild(sheet);
+    root.appendChild(fab);
+    document.body.appendChild(root);
+
+    fab.onclick = () => togglePanel();
+    makeDraggable(root, fab);
+
+    return { root, fab, sheet, tabs, body };
+  }
+
+  function togglePanel() {
+    if (!panel) return;
+    if (panel.sheet.hidden) openPanel();
+    else closePanel();
   }
 
   function openPanel() {
-    if (!panel) panel = buildPanel();
-    panel.hidden = false;
+    if (!panel) return;
+    panel.sheet.hidden = false;
+    panel.root.classList.add('is-open');
+
     const game = getGame();
     if (game && game.phase === 'running') {
+      pausedSnapshot = game.phase;
       game.pause();
-      pausedByMod = true;
     }
+    renderCategory(state.openCategory);
   }
 
   function closePanel() {
-    if (panel) panel.hidden = true;
+    if (!panel) return;
+    panel.sheet.hidden = true;
+    panel.root.classList.remove('is-open');
+
     const game = getGame();
-    if (pausedByMod && game && game.phase === 'paused') game.pause();
-    pausedByMod = false;
+    if (pausedSnapshot && game && game.phase === 'paused') game.pause();
+    pausedSnapshot = null;
   }
 
-  /* ---------------- 挂进原生设置面板 ---------------- */
-
-  let entry = null;
-
-  function ensureSettingsEntry() {
-    const settingsPanel = document.querySelector('#settings .settings-panel');
-    if (!settingsPanel) return false;
-
-    if (entry && entry.parentNode) entry.parentNode.removeChild(entry);
-
-    entry = el('div', 'setting-row eibon-mod-entry');
-    const info = el('div');
-    info.appendChild(el('strong', null, 'MOD 菜单'));
-    info.appendChild(el('small', null, '非官方移植版附加功能'));
-    entry.appendChild(info);
-
-    const button = el('button', 'toggle-button', '打开');
-    button.type = 'button';
-    button.onclick = () => openPanel();
-    entry.appendChild(button);
-
-    const note = settingsPanel.querySelector('#settings-note');
-    if (note && note.parentNode === settingsPanel) settingsPanel.insertBefore(entry, note);
-    else settingsPanel.appendChild(entry);
-    return true;
+  function rebuildPanel() {
+    if (panel) renderCategory(state.openCategory);
   }
 
-  function ensureNotices() {
-    const footer = document.querySelector('#menu .menu-footer');
-    if (footer && !footer.querySelector('.eibon-mod-disclaimer')) {
-      const tag = el('span', 'eibon-mod-disclaimer', '手机移植版 · 非官方');
-      footer.insertBefore(tag, footer.firstChild);
+  function renderCategory(catId) {
+    if (!panel) return;
+    state.openCategory = catId;
+    persist();
+
+    // 标签
+    panel.tabs.replaceChildren();
+    for (const cat of CATEGORIES) {
+      const btn = el('button', 'eibon-mod-tab', cat.label);
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-pressed', String(cat.id === catId));
+      btn.onclick = () => renderCategory(cat.id);
+      panel.tabs.appendChild(btn);
     }
-    const settingsPanel = document.querySelector('#settings .settings-panel');
-    if (settingsPanel && !settingsPanel.querySelector('.eibon-mod-notice')) {
-      const notice = el('p', 'eibon-mod-notice',
-        '当前为玩家自制非官方移植版，与原作者枝散お无关，素材版权归原作者所有。');
-      notice.id = 'eibon-mod-notice';
-      const note = settingsPanel.querySelector('#settings-note');
-      if (note && note.parentNode === settingsPanel) settingsPanel.insertBefore(notice, note);
-      else settingsPanel.appendChild(notice);
+
+    // 内容
+    panel.body.replaceChildren();
+
+    // 开关
+    for (const item of TOGGLES.filter((t) => t.cat === catId)) {
+      panel.body.appendChild(buildToggleRow(item));
+    }
+
+    // 选择项
+    for (const item of CHOICES.filter((c) => c.cat === catId)) {
+      panel.body.appendChild(buildChoiceRow(item));
+    }
+
+    // 动作
+    const actions = ACTIONS.filter((a) => a.cat === catId);
+    if (actions.length) {
+      const wrap = el('div', 'eibon-mod-actions');
+      for (const action of actions) {
+        const btn = el('button', 'eibon-mod-action' + (action.danger ? ' is-danger' : ''), action.label);
+        btn.type = 'button';
+        btn.onclick = () => {
+          try {
+            action.run();
+          } catch (e) {
+            toast('执行失败：' + (e && e.message ? e.message : '未知错误'));
+          }
+        };
+        wrap.appendChild(btn);
+      }
+      panel.body.appendChild(wrap);
     }
   }
+
+  function buildToggleRow(item) {
+    const row = el('div', 'eibon-mod-row');
+    const info = el('div', 'eibon-mod-row-info');
+    info.appendChild(el('strong', null, item.label));
+    info.appendChild(el('small', null, item.desc));
+    row.appendChild(info);
+
+    const btn = el('button', 'eibon-mod-switch');
+    btn.type = 'button';
+    const sync = () => {
+      const on = !!state[item.key];
+      btn.setAttribute('aria-pressed', String(on));
+      btn.classList.toggle('is-on', on);
+      btn.innerHTML = '<span class="eibon-mod-switch-knob"></span>';
+    };
+    sync();
+    btn.onclick = () => {
+      state[item.key] = !state[item.key];
+      persist();
+      sync();
+    };
+    row.appendChild(btn);
+    return row;
+  }
+
+  function buildChoiceRow(item) {
+    const row = el('div', 'eibon-mod-row is-column');
+    const info = el('div', 'eibon-mod-row-info');
+    info.appendChild(el('strong', null, item.label));
+    row.appendChild(info);
+
+    const wrap = el('div', 'eibon-mod-choices');
+    for (const opt of item.options) {
+      const btn = el('button', 'eibon-mod-choice', opt.label);
+      btn.type = 'button';
+      const isActive = () => String(state[item.key]) === String(opt.value);
+      btn.setAttribute('aria-pressed', String(isActive()));
+      btn.onclick = () => {
+        state[item.key] = opt.value;
+        persist();
+        for (const other of wrap.children) other.setAttribute('aria-pressed', String(other === btn));
+        applyChoice(item.key, opt.value);
+      };
+      wrap.appendChild(btn);
+    }
+    row.appendChild(wrap);
+    return row;
+  }
+
+  function applyChoice(key, value) {
+    if (key === 'perfTier' && window.EibonPerf) {
+      if (value === '') window.EibonPerf.setAuto(true);
+      else {
+        window.EibonPerf.setAuto(false);
+        window.EibonPerf.setTier(value);
+      }
+    }
+  }
+
+  /* ---------------- 拖拽吸附 ---------------- */
+
+  function makeDraggable(root, fab) {
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let originX = 0;
+    let originY = 0;
+    let moved = false;
+
+    const onDown = (ev) => {
+      if (ev.target.closest('.eibon-mod-sheet')) return;
+      const point = ev.touches ? ev.touches[0] : ev;
+      dragging = true;
+      moved = false;
+      startX = point.clientX;
+      startY = point.clientY;
+      const rect = fab.getBoundingClientRect();
+      originX = rect.left;
+      originY = rect.top;
+      fab.classList.add('is-dragging');
+    };
+
+    const onMove = (ev) => {
+      if (!dragging) return;
+      const point = ev.touches ? ev.touches[0] : ev;
+      const dx = point.clientX - startX;
+      const dy = point.clientY - startY;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+      if (!moved) return;
+      ev.preventDefault();
+      const size = fab.offsetWidth || 52;
+      const x = Math.max(6, Math.min(window.innerWidth - size - 6, originX + dx));
+      const y = Math.max(6, Math.min(window.innerHeight - size - 6, originY + dy));
+      root.classList.add('is-positioned');
+      root.style.left = x + 'px';
+      root.style.top = y + 'px';
+      root.style.right = 'auto';
+      root.style.bottom = 'auto';
+    };
+
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      fab.classList.remove('is-dragging');
+      if (!moved) {
+        togglePanel();
+        return;
+      }
+      // 吸附到最近的左右边缘
+      const rect = fab.getBoundingClientRect();
+      const size = fab.offsetWidth || 52;
+      const toLeft = rect.left + size / 2 < window.innerWidth / 2;
+      root.style.left = toLeft ? '10px' : (window.innerWidth - size - 10) + 'px';
+      root.style.top = Math.max(6, Math.min(window.innerHeight - size - 6, rect.top)) + 'px';
+    };
+
+    fab.addEventListener('touchstart', onDown, { passive: true });
+    fab.addEventListener('touchmove', onMove, { passive: false });
+    fab.addEventListener('touchend', onUp);
+    fab.addEventListener('mousedown', (ev) => {
+      onDown(ev);
+      const move = (e) => onMove(e);
+      const up = () => {
+        window.removeEventListener('mousemove', move);
+        window.removeEventListener('mouseup', up);
+        onUp();
+      };
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', up);
+    });
+  }
+
+  /* ---------------- 返回键 ---------------- */
 
   function handleBack() {
-    if (panel && !panel.hidden) {
+    if (textPanel && !textPanel.hidden) {
+      textPanel.hidden = true;
+      return 'handled';
+    }
+    if (panel && !panel.sheet.hidden) {
       closePanel();
       return 'handled';
     }
@@ -436,22 +953,25 @@
     installPatches();
     readState();
 
+    // 恢复性能档位
+    if (window.EibonPerf) {
+      if (state.perfTier) {
+        window.EibonPerf.setAuto(false);
+        window.EibonPerf.setTier(state.perfTier);
+      } else {
+        window.EibonPerf.setAuto(true);
+      }
+    }
+
     const attach = () => {
-      if (!document.querySelector('#settings .settings-panel')) {
-        setTimeout(attach, 200);
+      if (!document.body) {
+        setTimeout(attach, 120);
         return;
       }
-      ensureSettingsEntry();
-      ensureNotices();
+      panel = buildPanel();
       requestAnimationFrame(loop);
     };
     attach();
-
-    // 游戏可能在运行中重建面板，定期兜底
-    setInterval(() => {
-      if (!document.querySelector('.eibon-mod-entry')) ensureSettingsEntry();
-      ensureNotices();
-    }, 2000);
   }
 
   window.EibonMod = {
@@ -464,7 +984,8 @@
     },
     open: openPanel,
     close: closePanel,
-    handleBack
+    handleBack,
+    toast
   };
 
   if (document.readyState === 'loading') {
