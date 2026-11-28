@@ -1,0 +1,2430 @@
+{
+  "version": "20261110-native-diving-1",
+  "cell": 384,
+  "columns": 4,
+  "frames": 16,
+  "seconds": 1.12,
+  "frameSeconds": 0.07,
+  "variants": {
+    "diver": {
+      "clips": {
+        "submerge": {
+          "file": "diver__submerge.png",
+          "url": "assets/diving-cycle-v1/diver__submerge.png?v=20261110-1",
+          "cell": 384,
+          "columns": 4,
+          "frames": 16,
+          "durations": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "seconds": 1.12,
+          "loop": false,
+          "anchor": [
+            208,
+            330
+          ],
+          "baseHeight": 254,
+          "frameBounds": [
+            [
+              106,
+              76,
+              309,
+              330
+            ],
+            [
+              98,
+              78,
+              304,
+              330
+            ],
+            [
+              81,
+              84,
+              291,
+              329
+            ],
+            [
+              66,
+              105,
+              278,
+              330
+            ],
+            [
+              71,
+              97,
+              296,
+              328
+            ],
+            [
+              48,
+              102,
+              290,
+              331
+            ],
+            [
+              24,
+              108,
+              288,
+              332
+            ],
+            [
+              20,
+              117,
+              297,
+              332
+            ],
+            [
+              47,
+              111,
+              304,
+              328
+            ],
+            [
+              58,
+              104,
+              293,
+              328
+            ],
+            [
+              66,
+              89,
+              278,
+              321
+            ],
+            [
+              72,
+              83,
+              284,
+              321
+            ],
+            [
+              93,
+              76,
+              306,
+              317
+            ],
+            [
+              92,
+              76,
+              308,
+              316
+            ],
+            [
+              90,
+              77,
+              308,
+              316
+            ],
+            [
+              92,
+              79,
+              306,
+              317
+            ]
+          ],
+          "bounds": [
+            20,
+            76,
+            309,
+            332
+          ],
+          "sha256": "f08832376c8b1213a1e4b754f6c59fbb52d0eaeec92f716bd6d6234931ea8791",
+          "sourceOrder": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "bytes": 1715688
+        },
+        "surface": {
+          "file": "diver__surface.png",
+          "url": "assets/diving-cycle-v1/diver__surface.png?v=20261110-1",
+          "cell": 384,
+          "columns": 4,
+          "frames": 16,
+          "durations": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "seconds": 1.12,
+          "loop": false,
+          "anchor": [
+            208,
+            330
+          ],
+          "baseHeight": 254,
+          "frameBounds": [
+            [
+              92,
+              79,
+              306,
+              317
+            ],
+            [
+              90,
+              77,
+              308,
+              316
+            ],
+            [
+              92,
+              76,
+              308,
+              316
+            ],
+            [
+              93,
+              76,
+              306,
+              317
+            ],
+            [
+              72,
+              83,
+              284,
+              321
+            ],
+            [
+              66,
+              89,
+              278,
+              321
+            ],
+            [
+              58,
+              104,
+              293,
+              328
+            ],
+            [
+              47,
+              111,
+              304,
+              328
+            ],
+            [
+              20,
+              117,
+              297,
+              332
+            ],
+            [
+              24,
+              108,
+              288,
+              332
+            ],
+            [
+              48,
+              102,
+              290,
+              331
+            ],
+            [
+              71,
+              97,
+              296,
+              328
+            ],
+            [
+              66,
+              105,
+              278,
+              330
+            ],
+            [
+              81,
+              84,
+              291,
+              329
+            ],
+            [
+              98,
+              78,
+              304,
+              330
+            ],
+            [
+              106,
+              76,
+              309,
+              330
+            ]
+          ],
+          "bounds": [
+            20,
+            76,
+            309,
+            332
+          ],
+          "sha256": "821a20bbee067d69fce4425024acc1889a033b1514761fc8290e0310fd3111c7",
+          "sourceOrder": [
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "bytes": 1716378
+        },
+        "attack": {
+          "cell": 256,
+          "columns": 4,
+          "frames": 16,
+          "durations": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "seconds": 1.12,
+          "anchor": [
+            140,
+            239.5
+          ],
+          "baseHeight": 206,
+          "bounds": [
+            1,
+            34,
+            224,
+            242
+          ],
+          "frameBounds": [
+            [
+              57.5,
+              34,
+              222.5,
+              240
+            ],
+            [
+              53,
+              36,
+              219.5,
+              240
+            ],
+            [
+              38.5,
+              40.5,
+              200.5,
+              239
+            ],
+            [
+              25,
+              56,
+              196,
+              239.5
+            ],
+            [
+              31.5,
+              53,
+              208.5,
+              240
+            ],
+            [
+              15.5,
+              55,
+              207,
+              240
+            ],
+            [
+              1,
+              60,
+              207.5,
+              242
+            ],
+            [
+              1,
+              68.5,
+              206,
+              242
+            ],
+            [
+              9.5,
+              65.5,
+              218.5,
+              240
+            ],
+            [
+              20.5,
+              58.5,
+              206.5,
+              239.5
+            ],
+            [
+              26,
+              48.5,
+              196.5,
+              235
+            ],
+            [
+              34.5,
+              38.5,
+              203,
+              236.5
+            ],
+            [
+              48.5,
+              35.5,
+              219.5,
+              237.5
+            ],
+            [
+              50,
+              35,
+              218,
+              239.5
+            ],
+            [
+              51,
+              35,
+              224,
+              240
+            ],
+            [
+              52.5,
+              34,
+              224,
+              240
+            ]
+          ],
+          "url": "assets/motion-v4/enemy-diver-base__attack.webp?v=1794053636239246500",
+          "loop": false,
+          "preview": "/output/eibon-remaster-20261107/raw/enemy-diver-base__attack.gif",
+          "review": "accepted",
+          "rawSha256": "db1f8b09ce022358fedba8f7ce7e3eadeecf6534cb7ede2cecfcb20b7a067197"
+        },
+        "idle": {
+          "cell": 256,
+          "columns": 4,
+          "frames": 12,
+          "durations": [
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90
+          ],
+          "seconds": 1.08,
+          "anchor": [
+            134.5,
+            229
+          ],
+          "baseHeight": 197,
+          "bounds": [
+            51.5,
+            32.5,
+            214,
+            231
+          ],
+          "frameBounds": [
+            [
+              55.5,
+              32.5,
+              213.5,
+              229.5
+            ],
+            [
+              55.5,
+              34.5,
+              214,
+              228
+            ],
+            [
+              53.5,
+              34.5,
+              212.5,
+              228.5
+            ],
+            [
+              52.5,
+              33,
+              206.5,
+              222.5
+            ],
+            [
+              52,
+              37,
+              208,
+              227
+            ],
+            [
+              51.5,
+              39.5,
+              207.5,
+              230.5
+            ],
+            [
+              51.5,
+              39,
+              212.5,
+              231
+            ],
+            [
+              53,
+              37,
+              209.5,
+              227.5
+            ],
+            [
+              55,
+              35.5,
+              208.5,
+              227.5
+            ],
+            [
+              55.5,
+              33,
+              213,
+              228.5
+            ],
+            [
+              56,
+              33,
+              213.5,
+              229.5
+            ],
+            [
+              55.5,
+              33.5,
+              213,
+              229
+            ]
+          ],
+          "url": "assets/motion-v4/enemy-diver-base__idle.webp?v=1794055595083000800",
+          "loop": true,
+          "preview": "/output/eibon-remaster-20261107/raw/enemy-diver-base__idle.gif",
+          "review": "accepted",
+          "rawSha256": "6df2b1fd40808420455d44538ea5efa15f3c828acfad2c168d521982aa85f256"
+        },
+        "hurt": {
+          "cell": 256,
+          "columns": 4,
+          "frames": 8,
+          "durations": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "seconds": 0.56,
+          "anchor": [
+            143,
+            232
+          ],
+          "baseHeight": 201,
+          "bounds": [
+            56,
+            31.5,
+            225.5,
+            234
+          ],
+          "frameBounds": [
+            [
+              69,
+              31.5,
+              217,
+              232.5
+            ],
+            [
+              62,
+              32,
+              225.5,
+              231.5
+            ],
+            [
+              64,
+              52.5,
+              210.5,
+              233.5
+            ],
+            [
+              56,
+              64,
+              201,
+              234
+            ],
+            [
+              62,
+              57.5,
+              208.5,
+              234
+            ],
+            [
+              66.5,
+              36.5,
+              216,
+              233
+            ],
+            [
+              68,
+              31.5,
+              217,
+              233
+            ],
+            [
+              69,
+              31.5,
+              217,
+              233
+            ]
+          ],
+          "url": "assets/motion-v4/enemy-diver-base__hurt.webp?v=1794055597524673500",
+          "loop": false,
+          "preview": "/output/eibon-remaster-20261107/raw/enemy-diver-base__hurt.gif",
+          "review": "accepted",
+          "rawSha256": "eeb6c0e75f4a9f80ee62d1d1efea143ea8419a849f2ddf910e70d69d890f3ba5"
+        }
+      },
+      "provenance": {
+        "generator": "built-in imagegen",
+        "source": "output/eibon-boss-surge-20261110/diver-transition-native-v001.png",
+        "sourceSha256": "c34155b12ff7be34b1748b23ef08d8a60031af2e6de79f33aae33a47d317d6e1",
+        "sourceSize": [
+          1254,
+          1254
+        ],
+        "method": "Sixteen independent native body drawings. Integer pixel extraction and padding only. Surface reverses the reversible body transition. No keying, alpha thresholding, body scaling, deformation, interpolation, or synthesized poses.",
+        "registration": [
+          {
+            "index": 0,
+            "source": [
+              67,
+              37,
+              211,
+              262
+            ],
+            "translation": [
+              102,
+              72
+            ],
+            "component": {
+              "pixels": 35516,
+              "bounds": [
+                71,
+                41,
+                274,
+                295
+              ],
+              "row": 0
+            },
+            "bounds": [
+              106,
+              76,
+              309,
+              330
+            ],
+            "ink": 38590,
+            "edge": 46,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 1,
+            "source": [
+              373,
+              39,
+              214,
+              260
+            ],
+            "translation": [
+              94,
+              74
+            ],
+            "component": {
+              "pixels": 35251,
+              "bounds": [
+                377,
+                43,
+                583,
+                295
+              ],
+              "row": 0
+            },
+            "bounds": [
+              98,
+              78,
+              304,
+              330
+            ],
+            "ink": 38376,
+            "edge": 12,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 2,
+            "source": [
+              669,
+              45,
+              218,
+              253
+            ],
+            "translation": [
+              77,
+              80
+            ],
+            "component": {
+              "pixels": 35620,
+              "bounds": [
+                673,
+                49,
+                883,
+                294
+              ],
+              "row": 0
+            },
+            "bounds": [
+              81,
+              84,
+              291,
+              329
+            ],
+            "ink": 38745,
+            "edge": 47,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 3,
+            "source": [
+              968,
+              66,
+              220,
+              233
+            ],
+            "translation": [
+              62,
+              101
+            ],
+            "component": {
+              "pixels": 33538,
+              "bounds": [
+                972,
+                70,
+                1184,
+                295
+              ],
+              "row": 0
+            },
+            "bounds": [
+              66,
+              105,
+              278,
+              330
+            ],
+            "ink": 36356,
+            "edge": 72,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 4,
+            "source": [
+              32,
+              372,
+              233,
+              239
+            ],
+            "translation": [
+              67,
+              93
+            ],
+            "component": {
+              "pixels": 35639,
+              "bounds": [
+                36,
+                376,
+                261,
+                607
+              ],
+              "row": 1
+            },
+            "bounds": [
+              71,
+              97,
+              296,
+              328
+            ],
+            "ink": 38973,
+            "edge": 24,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 5,
+            "source": [
+              323,
+              377,
+              250,
+              237
+            ],
+            "translation": [
+              44,
+              98
+            ],
+            "component": {
+              "pixels": 36222,
+              "bounds": [
+                327,
+                381,
+                569,
+                610
+              ],
+              "row": 1
+            },
+            "bounds": [
+              48,
+              102,
+              290,
+              331
+            ],
+            "ink": 40406,
+            "edge": 100,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 6,
+            "source": [
+              612,
+              383,
+              272,
+              232
+            ],
+            "translation": [
+              20,
+              104
+            ],
+            "component": {
+              "pixels": 37751,
+              "bounds": [
+                616,
+                387,
+                880,
+                611
+              ],
+              "row": 1
+            },
+            "bounds": [
+              24,
+              108,
+              288,
+              332
+            ],
+            "ink": 41724,
+            "edge": 74,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 7,
+            "source": [
+              922,
+              392,
+              285,
+              223
+            ],
+            "translation": [
+              16,
+              113
+            ],
+            "component": {
+              "pixels": 36563,
+              "bounds": [
+                926,
+                396,
+                1203,
+                611
+              ],
+              "row": 1
+            },
+            "bounds": [
+              20,
+              117,
+              297,
+              332
+            ],
+            "ink": 40140,
+            "edge": 12,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 8,
+            "source": [
+              8,
+              699,
+              265,
+              225
+            ],
+            "translation": [
+              43,
+              107
+            ],
+            "component": {
+              "pixels": 35431,
+              "bounds": [
+                12,
+                703,
+                269,
+                920
+              ],
+              "row": 2
+            },
+            "bounds": [
+              47,
+              111,
+              304,
+              328
+            ],
+            "ink": 39424,
+            "edge": 64,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 9,
+            "source": [
+              333,
+              692,
+              243,
+              232
+            ],
+            "translation": [
+              54,
+              100
+            ],
+            "component": {
+              "pixels": 33412,
+              "bounds": [
+                337,
+                696,
+                572,
+                920
+              ],
+              "row": 2
+            },
+            "bounds": [
+              58,
+              104,
+              293,
+              328
+            ],
+            "ink": 36777,
+            "edge": 84,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 10,
+            "source": [
+              654,
+              677,
+              220,
+              240
+            ],
+            "translation": [
+              62,
+              85
+            ],
+            "component": {
+              "pixels": 33438,
+              "bounds": [
+                658,
+                681,
+                870,
+                913
+              ],
+              "row": 2
+            },
+            "bounds": [
+              66,
+              89,
+              278,
+              321
+            ],
+            "ink": 36277,
+            "edge": 54,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 11,
+            "source": [
+              974,
+              671,
+              220,
+              246
+            ],
+            "translation": [
+              68,
+              79
+            ],
+            "component": {
+              "pixels": 33765,
+              "bounds": [
+                978,
+                675,
+                1190,
+                913
+              ],
+              "row": 2
+            },
+            "bounds": [
+              72,
+              83,
+              284,
+              321
+            ],
+            "ink": 36095,
+            "edge": 17,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 12,
+            "source": [
+              54,
+              978,
+              221,
+              249
+            ],
+            "translation": [
+              89,
+              72
+            ],
+            "component": {
+              "pixels": 33621,
+              "bounds": [
+                58,
+                982,
+                271,
+                1223
+              ],
+              "row": 3
+            },
+            "bounds": [
+              93,
+              76,
+              306,
+              317
+            ],
+            "ink": 36721,
+            "edge": 53,
+            "edgeVisible": 0,
+            "edgeMax": 2
+          },
+          {
+            "index": 13,
+            "source": [
+              367,
+              978,
+              224,
+              248
+            ],
+            "translation": [
+              88,
+              72
+            ],
+            "component": {
+              "pixels": 33518,
+              "bounds": [
+                371,
+                982,
+                587,
+                1222
+              ],
+              "row": 3
+            },
+            "bounds": [
+              92,
+              76,
+              308,
+              316
+            ],
+            "ink": 36888,
+            "edge": 55,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 14,
+            "source": [
+              678,
+              979,
+              226,
+              247
+            ],
+            "translation": [
+              86,
+              73
+            ],
+            "component": {
+              "pixels": 33726,
+              "bounds": [
+                682,
+                983,
+                900,
+                1222
+              ],
+              "row": 3
+            },
+            "bounds": [
+              90,
+              77,
+              308,
+              316
+            ],
+            "ink": 36991,
+            "edge": 38,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 15,
+            "source": [
+              994,
+              981,
+              222,
+              246
+            ],
+            "translation": [
+              88,
+              75
+            ],
+            "component": {
+              "pixels": 33509,
+              "bounds": [
+                998,
+                985,
+                1212,
+                1223
+              ],
+              "row": 3
+            },
+            "bounds": [
+              92,
+              79,
+              306,
+              317
+            ],
+            "ink": 36912,
+            "edge": 51,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          }
+        ],
+        "frameSha256": [
+          "2d25a560c1c8f15342914bd047b690c3119143fec6b44dc6a1eaac341b5c2dd5",
+          "fe1e7d463f653b1cb54108512da3b23469ecc63270cc3d9301ac3712af19e5e3",
+          "516f84d8a718752ac55ccbc476465e7c928d59af0e0ae7c2e0bc493b844d64b7",
+          "400fb179f1970cb09f4e13803a214d8c41ace756429c2385afd0801521837dbb",
+          "62ba20fdf1e0f59963d1641ca3ee57f35ea92d8a330dbb7ddffd1f428eaff3b0",
+          "df357681b1cec5cc7e62646e8034f23d0b88ae8e54fcc332236db709aa563032",
+          "cf873116a0da683b30d351251e6e37dc75aedf683899470be765d39b0390a833",
+          "4623a2de7226afaa724599e3f09f00871069827f3d9b8d9cae06bf0bfe6e53a3",
+          "d86472688ec1295b90c73fa39853142ea30e711fb918ba9e23d1da44af5734cc",
+          "cb973cbbfb7e210c6110eb0950b27b9bd1e802efc92dfef37546152964eadf82",
+          "dc92d0398025a76f7023dafd0b66459503f374d91455aa539862ab662f59da6e",
+          "a3f93a2d6464c33684716eed8ed27409c961e9ed655ad25fadda899456d8be04",
+          "e82414ea51fcf38947061bbb75a1fc33297b3621936fc6508cd6445b09be13c3",
+          "d1ea0da586748970ab5055eba36a8aad700598596c5a3f81e382d7b81132e313",
+          "012d9a582dd3f50a319147788a24b255ff87cfa43fb2045a10eabbbf2e6bae6f",
+          "2f8cb2235520d0d35b84d05e727ea06cf20fe83e27f1f2b4393a1872db4219c1"
+        ],
+        "alpha": {
+          "transparent": 951077,
+          "opaque": 1418,
+          "partial": 620021,
+          "transparentFraction": 0.6048122880784679
+        }
+      }
+    },
+    "cascadeKoi": {
+      "clips": {
+        "submerge": {
+          "file": "cascadeKoi__submerge.png",
+          "url": "assets/diving-cycle-v1/cascadeKoi__submerge.png?v=20261110-1",
+          "cell": 384,
+          "columns": 4,
+          "frames": 16,
+          "durations": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "seconds": 1.12,
+          "loop": false,
+          "anchor": [
+            206,
+            273
+          ],
+          "baseHeight": 132,
+          "frameBounds": [
+            [
+              75,
+              141,
+              337,
+              273
+            ],
+            [
+              70,
+              142,
+              335,
+              268
+            ],
+            [
+              68,
+              145,
+              329,
+              271
+            ],
+            [
+              66,
+              126,
+              313,
+              273
+            ],
+            [
+              69,
+              112,
+              311,
+              275
+            ],
+            [
+              67,
+              107,
+              300,
+              277
+            ],
+            [
+              65,
+              93,
+              302,
+              278
+            ],
+            [
+              62,
+              95,
+              290,
+              275
+            ],
+            [
+              66,
+              94,
+              292,
+              275
+            ],
+            [
+              64,
+              86,
+              287,
+              276
+            ],
+            [
+              64,
+              85,
+              285,
+              276
+            ],
+            [
+              62,
+              80,
+              280,
+              276
+            ],
+            [
+              66,
+              76,
+              285,
+              282
+            ],
+            [
+              66,
+              72,
+              283,
+              283
+            ],
+            [
+              69,
+              71,
+              282,
+              288
+            ],
+            [
+              70,
+              69,
+              281,
+              289
+            ]
+          ],
+          "bounds": [
+            62,
+            69,
+            337,
+            289
+          ],
+          "sha256": "4551fcda35d9dc2a42238478c1e632ec96545cb83a80d81297a76be88ccca0eb",
+          "sourceOrder": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "bytes": 1415240
+        },
+        "surface": {
+          "file": "cascadeKoi__surface.png",
+          "url": "assets/diving-cycle-v1/cascadeKoi__surface.png?v=20261110-1",
+          "cell": 384,
+          "columns": 4,
+          "frames": 16,
+          "durations": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "seconds": 1.12,
+          "loop": false,
+          "anchor": [
+            206,
+            273
+          ],
+          "baseHeight": 132,
+          "frameBounds": [
+            [
+              70,
+              69,
+              281,
+              289
+            ],
+            [
+              69,
+              71,
+              282,
+              288
+            ],
+            [
+              66,
+              72,
+              283,
+              283
+            ],
+            [
+              66,
+              76,
+              285,
+              282
+            ],
+            [
+              62,
+              80,
+              280,
+              276
+            ],
+            [
+              64,
+              85,
+              285,
+              276
+            ],
+            [
+              64,
+              86,
+              287,
+              276
+            ],
+            [
+              66,
+              94,
+              292,
+              275
+            ],
+            [
+              62,
+              95,
+              290,
+              275
+            ],
+            [
+              65,
+              93,
+              302,
+              278
+            ],
+            [
+              67,
+              107,
+              300,
+              277
+            ],
+            [
+              69,
+              112,
+              311,
+              275
+            ],
+            [
+              66,
+              126,
+              313,
+              273
+            ],
+            [
+              68,
+              145,
+              329,
+              271
+            ],
+            [
+              70,
+              142,
+              335,
+              268
+            ],
+            [
+              75,
+              141,
+              337,
+              273
+            ]
+          ],
+          "bounds": [
+            62,
+            69,
+            337,
+            289
+          ],
+          "sha256": "fdca573df34f969b5afa10a5a6ab0b42da5e3647a55439338e166e62ec8d0f31",
+          "sourceOrder": [
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "bytes": 1414441
+        },
+        "attack": {
+          "cell": 256,
+          "columns": 4,
+          "frames": 16,
+          "durations": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "seconds": 1.12,
+          "anchor": [
+            138,
+            201
+          ],
+          "baseHeight": 118,
+          "bounds": [
+            1,
+            27,
+            247,
+            212
+          ],
+          "frameBounds": [
+            [
+              33.5,
+              83.5,
+              242.5,
+              201.5
+            ],
+            [
+              34,
+              83,
+              241.5,
+              205.5
+            ],
+            [
+              33.5,
+              80.5,
+              233,
+              205
+            ],
+            [
+              34.5,
+              48.5,
+              222,
+              203
+            ],
+            [
+              44,
+              27,
+              221,
+              207
+            ],
+            [
+              39,
+              32,
+              211.5,
+              212
+            ],
+            [
+              12,
+              63,
+              234.5,
+              186.5
+            ],
+            [
+              1,
+              74.5,
+              245.5,
+              182.5
+            ],
+            [
+              5.5,
+              73,
+              247,
+              178
+            ],
+            [
+              5,
+              74.5,
+              241.5,
+              181.5
+            ],
+            [
+              7.5,
+              73,
+              235.5,
+              186
+            ],
+            [
+              9,
+              71,
+              231.5,
+              192
+            ],
+            [
+              12,
+              71.5,
+              227.5,
+              201
+            ],
+            [
+              23,
+              78.5,
+              240,
+              203.5
+            ],
+            [
+              30.5,
+              84,
+              241,
+              201.5
+            ],
+            [
+              34,
+              84.5,
+              242.5,
+              201
+            ]
+          ],
+          "url": "assets/motion-v4/enemy-cascadeKoi-base__attack.webp?v=1794054051472749100",
+          "loop": false,
+          "preview": "/output/eibon-remaster-20261107/raw/enemy-cascadeKoi-base__attack.gif",
+          "review": "accepted",
+          "rawSha256": "61661b7d044060fd999ba48d63592f2cba3fbf3086a311b5d9e334bc4e647424"
+        },
+        "idle": {
+          "cell": 256,
+          "columns": 4,
+          "frames": 12,
+          "durations": [
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90
+          ],
+          "seconds": 1.08,
+          "anchor": [
+            130.75,
+            205.5
+          ],
+          "baseHeight": 142.5,
+          "bounds": [
+            19,
+            40.5,
+            247.5,
+            210.5
+          ],
+          "frameBounds": [
+            [
+              19.5,
+              63.5,
+              242,
+              206
+            ],
+            [
+              19,
+              54.5,
+              242,
+              197
+            ],
+            [
+              19.5,
+              48.5,
+              242,
+              190.5
+            ],
+            [
+              19.5,
+              43.5,
+              242,
+              185
+            ],
+            [
+              20,
+              40.5,
+              245,
+              188
+            ],
+            [
+              20,
+              48,
+              247.5,
+              191
+            ],
+            [
+              20,
+              56,
+              243.5,
+              201
+            ],
+            [
+              21,
+              61.5,
+              243,
+              203.5
+            ],
+            [
+              21,
+              68,
+              245,
+              210.5
+            ],
+            [
+              21,
+              68,
+              242.5,
+              208.5
+            ],
+            [
+              21,
+              67,
+              242.5,
+              206.5
+            ],
+            [
+              20.5,
+              66,
+              242,
+              207
+            ]
+          ],
+          "url": "assets/motion-v4/enemy-cascadeKoi-base__idle.webp?v=1794055660536952200",
+          "loop": true,
+          "preview": "/output/eibon-remaster-20261107/raw/enemy-cascadeKoi-base__idle.gif",
+          "review": "accepted",
+          "rawSha256": "df10f677fe182551a52540f4bff1420b35a15255a2642fc94025a553bdea18fe"
+        },
+        "hurt": {
+          "cell": 256,
+          "columns": 4,
+          "frames": 8,
+          "durations": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "seconds": 0.56,
+          "anchor": [
+            131.75,
+            199
+          ],
+          "baseHeight": 127.5,
+          "bounds": [
+            29,
+            72,
+            234,
+            208
+          ],
+          "frameBounds": [
+            [
+              29.5,
+              72,
+              234,
+              199.5
+            ],
+            [
+              31.5,
+              80,
+              231.5,
+              203
+            ],
+            [
+              37,
+              85,
+              221,
+              204.5
+            ],
+            [
+              38.5,
+              89,
+              213.5,
+              201.5
+            ],
+            [
+              33.5,
+              79.5,
+              227,
+              208
+            ],
+            [
+              29,
+              73.5,
+              233,
+              202
+            ],
+            [
+              29.5,
+              72.5,
+              234,
+              198.5
+            ],
+            [
+              29,
+              72,
+              234,
+              199.5
+            ]
+          ],
+          "url": "assets/motion-v4/enemy-cascadeKoi-base__hurt.webp?v=1794055666965828400",
+          "loop": false,
+          "preview": "/output/eibon-remaster-20261107/raw/enemy-cascadeKoi-base__hurt.gif",
+          "review": "accepted",
+          "rawSha256": "bdf5b65068820389a95cd6f208ea5da362c8706e07c603fcaff025731436dd96"
+        }
+      },
+      "provenance": {
+        "generator": "built-in imagegen",
+        "source": "output/eibon-boss-surge-20261110/koi-transition-native-v002.png",
+        "sourceSha256": "89ec79c2eb24197e6a1dd7ae4d6b18aabc1330c885e0594819b9cdf352a6fd34",
+        "sourceSize": [
+          1254,
+          1254
+        ],
+        "method": "Sixteen independent native body drawings. Integer pixel extraction and padding only. Surface reverses the reversible body transition. No keying, alpha thresholding, body scaling, deformation, interpolation, or synthesized poses.",
+        "registration": [
+          {
+            "index": 0,
+            "source": [
+              36,
+              102,
+              270,
+              140
+            ],
+            "translation": [
+              71,
+              137
+            ],
+            "component": {
+              "pixels": 21371,
+              "bounds": [
+                40,
+                106,
+                302,
+                238
+              ],
+              "row": 0
+            },
+            "bounds": [
+              75,
+              141,
+              337,
+              273
+            ],
+            "ink": 24724,
+            "edge": 78,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 1,
+            "source": [
+              345,
+              103,
+              273,
+              134
+            ],
+            "translation": [
+              66,
+              138
+            ],
+            "component": {
+              "pixels": 21022,
+              "bounds": [
+                349,
+                107,
+                614,
+                233
+              ],
+              "row": 0
+            },
+            "bounds": [
+              70,
+              142,
+              335,
+              268
+            ],
+            "ink": 24132,
+            "edge": 66,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 2,
+            "source": [
+              656,
+              106,
+              269,
+              134
+            ],
+            "translation": [
+              64,
+              141
+            ],
+            "component": {
+              "pixels": 21472,
+              "bounds": [
+                660,
+                110,
+                921,
+                236
+              ],
+              "row": 0
+            },
+            "bounds": [
+              68,
+              145,
+              329,
+              271
+            ],
+            "ink": 24718,
+            "edge": 73,
+            "edgeVisible": 0,
+            "edgeMax": 2
+          },
+          {
+            "index": 3,
+            "source": [
+              968,
+              87,
+              255,
+              155
+            ],
+            "translation": [
+              62,
+              122
+            ],
+            "component": {
+              "pixels": 21830,
+              "bounds": [
+                972,
+                91,
+                1219,
+                238
+              ],
+              "row": 0
+            },
+            "bounds": [
+              66,
+              126,
+              313,
+              273
+            ],
+            "ink": 25645,
+            "edge": 114,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 4,
+            "source": [
+              30,
+              387,
+              250,
+              171
+            ],
+            "translation": [
+              65,
+              108
+            ],
+            "component": {
+              "pixels": 21988,
+              "bounds": [
+                34,
+                391,
+                276,
+                554
+              ],
+              "row": 1
+            },
+            "bounds": [
+              69,
+              112,
+              311,
+              275
+            ],
+            "ink": 26060,
+            "edge": 102,
+            "edgeVisible": 0,
+            "edgeMax": 2
+          },
+          {
+            "index": 5,
+            "source": [
+              342,
+              382,
+              241,
+              177
+            ],
+            "translation": [
+              63,
+              103
+            ],
+            "component": {
+              "pixels": 22620,
+              "bounds": [
+                346,
+                386,
+                579,
+                555
+              ],
+              "row": 1
+            },
+            "bounds": [
+              67,
+              107,
+              300,
+              277
+            ],
+            "ink": 26994,
+            "edge": 124,
+            "edgeVisible": 0,
+            "edgeMax": 2
+          },
+          {
+            "index": 6,
+            "source": [
+              653,
+              368,
+              245,
+              193
+            ],
+            "translation": [
+              61,
+              89
+            ],
+            "component": {
+              "pixels": 23562,
+              "bounds": [
+                657,
+                372,
+                894,
+                557
+              ],
+              "row": 1
+            },
+            "bounds": [
+              65,
+              93,
+              302,
+              278
+            ],
+            "ink": 27901,
+            "edge": 104,
+            "edgeVisible": 0,
+            "edgeMax": 4
+          },
+          {
+            "index": 7,
+            "source": [
+              964,
+              370,
+              236,
+              188
+            ],
+            "translation": [
+              58,
+              91
+            ],
+            "component": {
+              "pixels": 24068,
+              "bounds": [
+                968,
+                374,
+                1196,
+                554
+              ],
+              "row": 1
+            },
+            "bounds": [
+              62,
+              95,
+              290,
+              275
+            ],
+            "ink": 27796,
+            "edge": 154,
+            "edgeVisible": 0,
+            "edgeMax": 3
+          },
+          {
+            "index": 8,
+            "source": [
+              27,
+              682,
+              234,
+              189
+            ],
+            "translation": [
+              62,
+              90
+            ],
+            "component": {
+              "pixels": 24376,
+              "bounds": [
+                31,
+                686,
+                257,
+                867
+              ],
+              "row": 2
+            },
+            "bounds": [
+              66,
+              94,
+              292,
+              275
+            ],
+            "ink": 28832,
+            "edge": 98,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 9,
+            "source": [
+              339,
+              674,
+              231,
+              198
+            ],
+            "translation": [
+              60,
+              82
+            ],
+            "component": {
+              "pixels": 24784,
+              "bounds": [
+                343,
+                678,
+                566,
+                868
+              ],
+              "row": 2
+            },
+            "bounds": [
+              64,
+              86,
+              287,
+              276
+            ],
+            "ink": 28939,
+            "edge": 18,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 10,
+            "source": [
+              652,
+              673,
+              229,
+              199
+            ],
+            "translation": [
+              60,
+              81
+            ],
+            "component": {
+              "pixels": 24993,
+              "bounds": [
+                656,
+                677,
+                877,
+                868
+              ],
+              "row": 2
+            },
+            "bounds": [
+              64,
+              85,
+              285,
+              276
+            ],
+            "ink": 30103,
+            "edge": 154,
+            "edgeVisible": 0,
+            "edgeMax": 2
+          },
+          {
+            "index": 11,
+            "source": [
+              964,
+              668,
+              224,
+              204
+            ],
+            "translation": [
+              58,
+              76
+            ],
+            "component": {
+              "pixels": 25377,
+              "bounds": [
+                968,
+                672,
+                1184,
+                868
+              ],
+              "row": 2
+            },
+            "bounds": [
+              62,
+              80,
+              280,
+              276
+            ],
+            "ink": 29218,
+            "edge": 89,
+            "edgeVisible": 0,
+            "edgeMax": 3
+          },
+          {
+            "index": 12,
+            "source": [
+              27,
+              978,
+              227,
+              214
+            ],
+            "translation": [
+              62,
+              72
+            ],
+            "component": {
+              "pixels": 26955,
+              "bounds": [
+                31,
+                982,
+                250,
+                1188
+              ],
+              "row": 3
+            },
+            "bounds": [
+              66,
+              76,
+              285,
+              282
+            ],
+            "ink": 32612,
+            "edge": 145,
+            "edgeVisible": 0,
+            "edgeMax": 3
+          },
+          {
+            "index": 13,
+            "source": [
+              341,
+              974,
+              225,
+              219
+            ],
+            "translation": [
+              62,
+              68
+            ],
+            "component": {
+              "pixels": 27408,
+              "bounds": [
+                345,
+                978,
+                562,
+                1189
+              ],
+              "row": 3
+            },
+            "bounds": [
+              66,
+              72,
+              283,
+              283
+            ],
+            "ink": 33007,
+            "edge": 116,
+            "edgeVisible": 0,
+            "edgeMax": 2
+          },
+          {
+            "index": 14,
+            "source": [
+              657,
+              973,
+              221,
+              225
+            ],
+            "translation": [
+              65,
+              67
+            ],
+            "component": {
+              "pixels": 27526,
+              "bounds": [
+                661,
+                977,
+                874,
+                1194
+              ],
+              "row": 3
+            },
+            "bounds": [
+              69,
+              71,
+              282,
+              288
+            ],
+            "ink": 33762,
+            "edge": 121,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          },
+          {
+            "index": 15,
+            "source": [
+              972,
+              971,
+              219,
+              228
+            ],
+            "translation": [
+              66,
+              65
+            ],
+            "component": {
+              "pixels": 28915,
+              "bounds": [
+                976,
+                975,
+                1187,
+                1195
+              ],
+              "row": 3
+            },
+            "bounds": [
+              70,
+              69,
+              281,
+              289
+            ],
+            "ink": 34185,
+            "edge": 78,
+            "edgeVisible": 0,
+            "edgeMax": 1
+          }
+        ],
+        "frameSha256": [
+          "247ca6ace990726ae46fed450e09104b902dd3ce692e99979dc5ce3fc82cd006",
+          "67226ee060da8144d966e68cf15a6f91a15d2f8939295e3ad07a4ad3729f7770",
+          "185d08b15b424ade6b73b8daa93fff6d222afd9e097ab0720a4a0259d06d726c",
+          "399af6e90f86d3fd41140fc4da7b2bd7ce0622b3dfe830254ff3941d8be02c08",
+          "7f7b2250811f65e3a3714c1022121a276447d57ab4e0cc88234479025dc7f729",
+          "eb118f36db98a3bba988607f31d2221ce1702eb9ce2db1cc182cd9d790584f0d",
+          "2850c7a43b66515cd14ffa29eff23586048d3d57ac852ccfb41ff8fb749a323c",
+          "15cc34dceb640aa2cb522df113330755d543ec105ee47674e8619fa7701d92d9",
+          "417d087420297df7c753648e635a6abe99efefcf2e9c935e7ac857ca9e11d3f6",
+          "7b70b03723d9a7dc901898a68d7e08274c79cccf738776619ab6a1f4e04772e7",
+          "da1b4f0b204642621ec5622e89850dba41c0531b25e8946157648113b2acfb32",
+          "a5909a201416f872b3fa657552d74582ea1972fd988c613ac8fc7f706aaa9aa1",
+          "2a8244450c835b07c3aad7069141f258f85f10384654f67317d83522ac17b99d",
+          "f93768c9f3e92b9df2ea16aac027a8d7db212654e2792f87e7643d3093e51b37",
+          "626a4c4e4673808d569fdd1fc87d4b2d2e1b42c820ed609c25703b7ca64455c4",
+          "3fb4da9087143f6a26a018784dfd385b0092c53055c665cc4ad2b3b924b791cd"
+        ],
+        "alpha": {
+          "transparent": 1082226,
+          "opaque": 1057,
+          "partial": 489233,
+          "transparentFraction": 0.6882130293109895
+        }
+      }
+    }
+  }
+}
