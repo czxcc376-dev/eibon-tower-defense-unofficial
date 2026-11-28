@@ -20,7 +20,7 @@ import java.util.Set;
 /**
  * 把 APK 内的 assets/www 目录映射成 https 虚拟主机根目录。
  *
- * 注意：WebViewAssetLoader 自带的 AssetsPathHandler 只能映射 assets 根，
+ * WebViewAssetLoader 自带的 AssetsPathHandler 只能映射 assets 根，
  * 而本工程把游戏放在 assets/www 下，因此这里实现自己的 PathHandler。
  */
 final class OfflineAssetLoader {
@@ -66,22 +66,27 @@ final class OfflineAssetLoader {
         assets = context.getAssets();
         delegate = new WebViewAssetLoader.Builder()
                 .setDomain("appassets.androidplatform.net")
-                .addPathHandler("/", this::open)
+                .addPathHandler("/", new WebViewAssetLoader.PathHandler() {
+                    @Override
+                    public WebResourceResponse handle(@NonNull String path) {
+                        return openAsset(path);
+                    }
+                })
                 .build();
     }
 
-    private WebResourceResponse open(@NonNull android.net.Uri uri) {
-        String path = uri.getPath();
-        if (path == null || path.isEmpty() || path.endsWith("/")) {
-            path = (path == null ? "" : path) + "index.html";
+    private WebResourceResponse openAsset(@NonNull String path) {
+        String clean = path;
+        if (clean.isEmpty() || clean.endsWith("/")) {
+            clean = clean + "index.html";
         }
-        // 去掉前导斜杠，拼上 assets 内前缀
-        String assetPath = ASSET_PREFIX + (path.startsWith("/") ? path.substring(1) : path);
+        String assetPath = ASSET_PREFIX + (clean.startsWith("/") ? clean.substring(1) : clean);
 
         try {
             InputStream stream = assets.open(assetPath, AssetManager.ACCESS_STREAMING);
             String ext = extensionOf(assetPath);
-            String mime = MIME.getOrDefault(ext, "application/octet-stream");
+            String mime = MIME.get(ext);
+            if (mime == null) mime = "application/octet-stream";
             Map<String, String> headers = new HashMap<>();
             headers.put("Access-Control-Allow-Origin", "*");
             headers.put("Cache-Control", "no-cache");
@@ -91,7 +96,7 @@ final class OfflineAssetLoader {
                 Log.w(TAG, "MISSING " + assetPath + " (from " + path + ")");
             }
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
-                    new HashMap<>(), new ByteArrayInputStream(new byte[0]));
+                    new HashMap<String, String>(), new ByteArrayInputStream(new byte[0]));
         }
     }
 
@@ -107,7 +112,7 @@ final class OfflineAssetLoader {
                 Log.w(TAG, "UNHANDLED " + url);
             }
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
-                    new HashMap<>(), new ByteArrayInputStream(new byte[0]));
+                    new HashMap<String, String>(), new ByteArrayInputStream(new byte[0]));
         }
         return response;
     }
