@@ -278,7 +278,7 @@
     }
     if (!hudNode) {
       hudNode = el('div', 'eibon-mod-hud');
-      document.body.appendChild(hudNode);
+      (window.EibonPortLayer || document.body).appendChild(hudNode);
     }
     hudNode.hidden = false;
     const perf = window.EibonPerf ? window.EibonPerf.report() : null;
@@ -648,24 +648,23 @@
 
   let textPanel = null;
 
-  function showTextPanel(title, body) {
+  function showTextPanel(title, text) {
+    const layer = window.EibonPortLayer || document.body;
     if (!textPanel) {
-      textPanel = el('div', 'overlay centered-overlay eibon-mod-text-overlay');
+      textPanel = el('div', 'eibon-mod-text-overlay');
       textPanel.hidden = true;
-      document.body.appendChild(textPanel);
+      layer.appendChild(textPanel);
     }
     textPanel.replaceChildren();
-    const box = el('div', 'settings-panel eibon-mod-settings');
-    const close = el('button', 'close-button');
-    close.innerHTML = '<img src="assets/ui-icons/close.svg" alt="">';
+    const box = el('div', 'eibon-mod-text-box');
+    const close = el('button', 'eibon-mod-text-close', '×');
+    close.type = 'button';
     close.onclick = () => {
       textPanel.hidden = true;
     };
     box.appendChild(close);
-    box.appendChild(el('p', 'eyebrow', 'EIBON / MOD'));
     box.appendChild(el('h2', null, title));
-    const pre = el('pre', 'eibon-mod-pre', body);
-    box.appendChild(pre);
+    box.appendChild(el('pre', 'eibon-mod-pre', text));
     textPanel.appendChild(box);
     textPanel.hidden = false;
   }
@@ -676,8 +675,7 @@
   let pausedSnapshot = null;
 
   function buildPanel() {
-    const root = el('div', 'eibon-mod-root');
-    root.id = 'eibon-mod-root';
+    const layer = window.EibonPortLayer || document.body;
 
     // 胶囊按钮
     const fab = el('button', 'eibon-mod-fab');
@@ -705,18 +703,17 @@
     tabs.setAttribute('role', 'tablist');
     sheet.appendChild(tabs);
 
-    // 内容区
+    // 内容区（唯一滚动容器）
     const body = el('div', 'eibon-mod-body');
     sheet.appendChild(body);
 
-    root.appendChild(sheet);
-    root.appendChild(fab);
-    document.body.appendChild(root);
+    layer.appendChild(sheet);
+    layer.appendChild(fab);
 
     fab.onclick = () => togglePanel();
-    makeDraggable(root, fab);
+    makeDraggable(fab, sheet);
 
-    return { root, fab, sheet, tabs, body };
+    return { fab, sheet, tabs, body, layer };
   }
 
   function togglePanel() {
@@ -728,7 +725,7 @@
   function openPanel() {
     if (!panel) return;
     panel.sheet.hidden = false;
-    panel.root.classList.add('is-open');
+    panel.fab.classList.add('is-open');
 
     const game = getGame();
     if (game && game.phase === 'running') {
@@ -741,7 +738,7 @@
   function closePanel() {
     if (!panel) return;
     panel.sheet.hidden = true;
-    panel.root.classList.remove('is-open');
+    panel.fab.classList.remove('is-open');
 
     const game = getGame();
     if (pausedSnapshot && game && game.phase === 'paused') game.pause();
@@ -862,13 +859,28 @@
 
   /* ---------------- 拖拽吸附 ---------------- */
 
-  function makeDraggable(root, fab) {
+  function makeDraggable(fab, sheet) {
     let dragging = false;
     let startX = 0;
     let startY = 0;
     let originX = 0;
     let originY = 0;
     let moved = false;
+
+    const placeSheet = () => {
+      const rect = fab.getBoundingClientRect();
+      const sheetW = sheet.offsetWidth || 340;
+      // 面板优先贴右，空间不足则贴左，始终不出屏
+      const rightSide = rect.left + rect.width / 2 > window.innerWidth / 2;
+      if (rightSide) {
+        sheet.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
+        sheet.style.left = 'auto';
+      } else {
+        sheet.style.left = Math.max(8, rect.left) + 'px';
+        sheet.style.right = 'auto';
+      }
+      sheet.style.bottom = Math.max(8, window.innerHeight - rect.top + 8) + 'px';
+    };
 
     const onDown = (ev) => {
       if (ev.target.closest('.eibon-mod-sheet')) return;
@@ -888,17 +900,22 @@
       const point = ev.touches ? ev.touches[0] : ev;
       const dx = point.clientX - startX;
       const dy = point.clientY - startY;
-      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+      if (!moved && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+        moved = true;
+        // 首次真正拖动时把 fab 固定成 left/top 定位
+        fab.style.left = originX + 'px';
+        fab.style.top = originY + 'px';
+        fab.style.right = 'auto';
+        fab.style.bottom = 'auto';
+      }
       if (!moved) return;
       ev.preventDefault();
-      const size = fab.offsetWidth || 52;
-      const x = Math.max(6, Math.min(window.innerWidth - size - 6, originX + dx));
-      const y = Math.max(6, Math.min(window.innerHeight - size - 6, originY + dy));
-      root.classList.add('is-positioned');
-      root.style.left = x + 'px';
-      root.style.top = y + 'px';
-      root.style.right = 'auto';
-      root.style.bottom = 'auto';
+      const size = fab.offsetWidth || 44;
+      const x = Math.max(8, Math.min(window.innerWidth - size - 8, originX + dx));
+      const y = Math.max(8, Math.min(window.innerHeight - (fab.offsetHeight || 44) - 8, originY + dy));
+      fab.style.left = x + 'px';
+      fab.style.top = y + 'px';
+      placeSheet();
     };
 
     const onUp = () => {
@@ -909,12 +926,14 @@
         togglePanel();
         return;
       }
-      // 吸附到最近的左右边缘
+      // 吸附到最近左右边缘
       const rect = fab.getBoundingClientRect();
-      const size = fab.offsetWidth || 52;
-      const toLeft = rect.left + size / 2 < window.innerWidth / 2;
-      root.style.left = toLeft ? '10px' : (window.innerWidth - size - 10) + 'px';
-      root.style.top = Math.max(6, Math.min(window.innerHeight - size - 6, rect.top)) + 'px';
+      const toLeft = rect.left + rect.width / 2 < window.innerWidth / 2;
+      fab.style.left = toLeft ? '12px' : (window.innerWidth - rect.width - 12) + 'px';
+      fab.style.top = Math.max(8, Math.min(window.innerHeight - rect.height - 8, rect.top)) + 'px';
+      fab.style.right = 'auto';
+      fab.style.bottom = 'auto';
+      placeSheet();
     };
 
     fab.addEventListener('touchstart', onDown, { passive: true });
@@ -931,6 +950,8 @@
       window.addEventListener('mousemove', move);
       window.addEventListener('mouseup', up);
     });
+
+    window.addEventListener('resize', placeSheet);
   }
 
   /* ---------------- 返回键 ---------------- */
