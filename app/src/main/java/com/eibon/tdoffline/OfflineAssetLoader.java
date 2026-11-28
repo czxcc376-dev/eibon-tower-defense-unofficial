@@ -3,6 +3,7 @@ package com.eibon.tdoffline;
 import android.content.Context;
 import android.content.res.AssetManager;
 import android.net.Uri;
+import android.os.Environment;
 import android.util.Log;
 import android.webkit.WebResourceResponse;
 
@@ -10,6 +11,8 @@ import androidx.annotation.NonNull;
 import androidx.webkit.WebViewAssetLoader;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -22,16 +25,20 @@ import java.util.Set;
  *
  * WebViewAssetLoader 自带的 AssetsPathHandler 只能映射 assets 根，
  * 而本工程把游戏放在 assets/www 下，因此这里实现自己的 PathHandler。
+ *
+ * 另外把每次 404 的资源路径记录下来，并在首次出现时写入
+ * Download/eibon_missing_assets.txt，方便一次性补全缺失素材。
  */
 final class OfflineAssetLoader {
 
     private static final String TAG = "EibonAssets";
-    /** 资源在 assets 内的真实前缀 */
     private static final String ASSET_PREFIX = "www/";
+    private static final String REPORT_NAME = "eibon_missing_assets.txt";
 
     private final AssetManager assets;
     private final WebViewAssetLoader delegate;
     private final Set<String> missing = new LinkedHashSet<>();
+    private boolean reportWritten = false;
 
     private static final Map<String, String> MIME = new HashMap<>();
 
@@ -92,11 +99,42 @@ final class OfflineAssetLoader {
             headers.put("Cache-Control", "no-cache");
             return new WebResourceResponse(mime, null, 200, "OK", headers, stream);
         } catch (IOException e) {
-            if (missing.add(assetPath)) {
-                Log.w(TAG, "MISSING " + assetPath + " (from " + path + ")");
-            }
+            recordMissing(assetPath, path);
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
                     new HashMap<String, String>(), new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    private void recordMissing(String assetPath, String requestPath) {
+        boolean added;
+        synchronized (missing) {
+            added = missing.add(assetPath);
+        }
+        if (!added) return;
+        Log.w(TAG, "MISSING " + assetPath + " (from " + requestPath + ")");
+        writeReport();
+    }
+
+    /** 把缺失清单写到公共下载目录，方便一次性补齐素材。 */
+    private void writeReport() {
+        try {
+            File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            if (dir == null) return;
+            if (!dir.exists() && !dir.mkdirs()) return;
+            File out = new File(dir, REPORT_NAME);
+            synchronized (missing) {
+                try (FileWriter writer = new FileWriter(out, false)) {
+                    writer.write("# 缺失资源清单（相对于 assets/www/）\n");
+                    for (String rel : missing) {
+                        writer.write(rel.startsWith(ASSET_PREFIX)
+                                ? rel.substring(ASSET_PREFIX.length()) : rel);
+                        writer.write("\n");
+                    }
+                }
+            }
+            reportWritten = true;
+        } catch (Exception e) {
+            Log.w(TAG, "cannot write report: " + e.getMessage());
         }
     }
 
@@ -108,9 +146,7 @@ final class OfflineAssetLoader {
     WebResourceResponse load(String url) {
         WebResourceResponse response = delegate.shouldInterceptRequest(Uri.parse(url));
         if (response == null) {
-            if (missing.add(url)) {
-                Log.w(TAG, "UNHANDLED " + url);
-            }
+            recordMissing(url, url);
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
                     new HashMap<String, String>(), new ByteArrayInputStream(new byte[0]));
         }
