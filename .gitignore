@@ -10,5 +10,9 @@ site/
 urls.txt
 refs*.txt
 curl.conf
+curl.err
 crawl_state.json
 missing.txt
+blob_cache.json
+__pycache__/
+*.pyc
