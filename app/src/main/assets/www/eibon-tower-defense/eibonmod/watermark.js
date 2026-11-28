@@ -88,7 +88,7 @@
     const inBattle = document.querySelector('.game-shell') && !document.querySelector('#menu')?.hidden === false;
     if (!battleTag) {
       battleTag = el('div', 'eibon-wm-battle eibon-watermark-text', TEXT_SHORT);
-      document.body.appendChild(battleTag);
+      (window.EibonPortLayer || document.body).appendChild(battleTag);
     }
     const menuOpen = (() => {
       try {
@@ -132,7 +132,7 @@
     inner.appendChild(el('strong', 'eibon-wm-splash-title eibon-watermark-text', '网页移植版'));
     inner.appendChild(el('p', 'eibon-wm-splash-sub eibon-watermark-text', '非原作者移植 · 二创：uv 与小猫助手'));
     splash.appendChild(inner);
-    document.body.appendChild(splash);
+    (window.EibonPortLayer || document.body).appendChild(splash);
 
     const remove = () => {
       splash.classList.add('is-out');
