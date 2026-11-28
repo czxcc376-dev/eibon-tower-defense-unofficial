@@ -1,0 +1,118 @@
+/* 移植版水印样式：渐变文字，复用游戏原生字体与配色变量。 */
+
+.eibon-watermark-text {
+  font-family: var(--premium-display, 'Noto Serif SC'), 'Noto Serif SC', 'Songti SC', SimSun, serif;
+  font-weight: 900;
+  background: linear-gradient(100deg, #00cfc2 0%, #7960ee 52%, #ff6b70 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.eibon-wm-hidden {
+  display: none !important;
+}
+
+/* 主菜单页脚 */
+.eibon-wm-menu {
+  display: inline-block;
+  font-size: 19px;
+  line-height: 1.4;
+  padding: 2px 0;
+  opacity: 0.95;
+}
+
+/* 加载页底部 */
+.eibon-wm-loading {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.3;
+  opacity: 0.85;
+  text-align: center;
+}
+
+/* 战斗左下角常驻胶囊 */
+.eibon-wm-battle {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 70;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(24, 43, 36, 0.72);
+  border: 1px solid rgba(255, 246, 227, 0.22);
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  opacity: 0.55;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+/* 设置面板说明块 */
+.eibon-wm-settings {
+  margin: 14px 0 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(121, 96, 238, 0.1);
+  border: 1px solid rgba(121, 96, 238, 0.28);
+}
+
+.eibon-wm-settings-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.eibon-wm-settings-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted, #73767c);
+  white-space: normal;
+}
+
+/* 首启全屏 splash */
+.eibon-wm-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 43, 36, 0.94);
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+.eibon-wm-splash.is-out {
+  opacity: 0;
+}
+
+.eibon-wm-splash-inner {
+  text-align: center;
+  padding: 0 24px;
+}
+
+.eibon-wm-splash-title {
+  display: block;
+  font-size: clamp(34px, 7vw, 64px);
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+
+.eibon-wm-splash-sub {
+  margin: 0;
+  font-size: clamp(14px, 2.2vw, 21px);
+  line-height: 1.5;
+  white-space: normal;
+}
+
+/* 减少动效时取消过渡 */
+.reduce-motion .eibon-wm-splash {
+  transition: none;
+}
