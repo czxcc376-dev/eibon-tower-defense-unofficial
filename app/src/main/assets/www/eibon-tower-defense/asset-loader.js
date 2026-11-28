@@ -18,7 +18,7 @@
     if(attempt>0)target.searchParams.set('eibon_retry',String(attempt));
     return attempt>0?target.href:String(url);
   }
-  async function retry(url,work,{attempts=3,timeoutMs=30000,priority=0}={}){
+  async function retry(url,work,{attempts=3,timeoutMs=8000,priority=0}={}){
     let lastError;
     for(let attempt=0;attempt<attempts;attempt++){
       if(attempt){stats.retries++;await new Promise(resolve=>setTimeout(resolve,attempt*500));}
