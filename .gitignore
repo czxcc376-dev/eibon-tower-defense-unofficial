@@ -1,0 +1,14 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+site/
+*.log
+*.py
+*.sh
+urls.txt
+refs*.txt
+curl.conf
+crawl_state.json
+missing.txt

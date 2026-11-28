@@ -1,0 +1,10 @@
+/* Stage changes are one small marker on the health track. */
+.premium-ui .app #boss-health-track{position:absolute;overflow:visible}
+.premium-ui .app #boss-phase{position:absolute;left:auto;right:-7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:21px;height:19px;border:1.5px solid #fff0df;border-radius:4px;background:#68776e;color:#fff9e9;font:800 11px/1 sans-serif;box-shadow:0 1px 3px #3022374d}
+.premium-ui .app #boss-health-track[data-phase="2"] #boss-phase{background:#a44c69}
+.premium-ui .app #boss-health-track::after{content:"";position:absolute;left:50%;top:0;height:100%;width:2px;background:#fff0d9a6;pointer-events:none}
+/* Short action results live by the deployment tray, leaving the upper field clear. */
+.premium-ui .app .toast{top:auto;bottom:210px;min-height:38px;max-width:620px;padding:9px 20px;font-size:15px;gap:0}
+.premium-ui .app .toast::before{display:none}
+
+.enemy-intel-unknown{display:grid;place-items:center;min-height:260px;width:100%;font:700 112px/1 Georgia,serif;color:#ac94bc;text-shadow:0 2px 0 #fff8;letter-spacing:0;}

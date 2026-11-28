@@ -1,0 +1,7 @@
+/* Nine shop products fit in two rows without hiding the new utility supplies. */
+.premium-ui #store #store-products{grid-template-columns:repeat(5,minmax(0,1fr))}
+.premium-ui #store .store-product,.premium-ui #store .store-product.featured{padding:24px 20px}
+.premium-ui #store .store-product h3{font-size:25px}
+.premium-ui #store .store-product p{font-size:15px}
+.premium-ui .app #field-tray .field-tray-items{gap:8px}
+.premium-ui .app #field-tray.is-multiple .field-tray-tip{max-width:245px}

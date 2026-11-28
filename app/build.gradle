@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.eibon.tdoffline'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.eibon.tdoffline'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '4.5-unofficial-1'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // 使用内置调试密钥签名，保证云构建产物可直接安装
+            signingConfig signingConfigs.debug
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // 游戏素材含大量 webp/png/音视频，不压缩以加快打包并避免读取开销
+    androidResources {
+        noCompress 'mp4', 'webp', 'png', 'ogg', 'mp3', 'wav', 'json', 'woff2'
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

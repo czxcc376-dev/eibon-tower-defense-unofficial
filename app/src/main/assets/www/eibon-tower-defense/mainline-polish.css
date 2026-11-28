@@ -1,0 +1,63 @@
+#campaign-coach{position:absolute;z-index:7;top:154px;right:28px;width:360px;padding:17px 20px;background:#fffcf2f5;border:1px solid #c6b585;border-radius:6px;box-shadow:0 8px 24px #272b3220;color:#3b4141;animation:coach-enter .28s ease-out}
+#campaign-coach[hidden]{display:none}
+#campaign-coach small{display:block;font-size:12px;color:#8b7451;letter-spacing:.08em;margin-bottom:7px}
+#campaign-coach strong{font-size:21px;font-family:SimSun,serif}
+#campaign-coach p{font-size:14px;line-height:1.7;margin:9px 0 14px}
+.coach-actions{display:flex;gap:14px;align-items:center}
+.coach-actions button{border:1px solid #c6b585;border-radius:4px;background:#ede4d0;color:#4f493e;padding:8px 13px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#coach-skip{background:none;border-color:transparent;color:#7b776e;font-size:12px}
+#coach-start[hidden],#coach-skip[hidden]{display:none}
+.coach-card{outline:3px solid #ddbc75!important;outline-offset:2px;animation:coach-pulse 1.6s ease-in-out infinite}
+#replay-opening{display:block;margin:20px 0;color:#675b40;text-decoration:underline}
+#campaign-wave-cue{position:absolute;left:32px;top:156px;z-index:4;display:flex;gap:14px;align-items:center;padding:10px 16px;background:#fffbeded;border-left:3px solid #cbb477;box-shadow:0 4px 12px #25313a12;color:#474c4b;pointer-events:none;animation:coach-enter .3s ease-out}
+#campaign-wave-cue[hidden]{display:none}
+#campaign-wave-cue strong{font-size:19px}#campaign-wave-cue span{font-size:14px}
+@keyframes coach-enter{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes coach-pulse{50%{outline-color:#fff1c6}}
+.reduce-motion #campaign-coach,.reduce-motion .coach-card,.reduce-motion #campaign-wave-cue{animation:none}
+@media(prefers-reduced-motion:reduce){#campaign-coach,.coach-card,#campaign-wave-cue{animation:none}}
+@media(max-height:600px){
+  #campaign-coach{width:610px;padding:20px 25px;max-height:530px;overflow:auto;top:150px;right:24px}
+  #campaign-coach small{font-size:23px}#campaign-coach strong{font-size:33px}
+  #campaign-coach p{font-size:26px;line-height:1.5;margin:12px 0 16px}
+  .coach-actions button{font-size:28px;padding:16px 22px}#coach-skip{font-size:25px}
+  #campaign-wave-cue strong{font-size:27px}#campaign-wave-cue span{font-size:24px}
+}
+
+/* Mission paper: the same chalk, coral and mint language as the battle HUD. */
+#campaign-coach{top:145px;right:28px;width:570px;box-sizing:border-box;padding:25px 27px 22px;background:linear-gradient(135deg,#fffdf8 70%,#efedf1);border:1px solid #696873;border-radius:2px;box-shadow:6px 6px 0 #292b3c24,0 12px 30px #1c23352a;overflow:hidden;color:#333b40}
+#campaign-coach::after{content:'';position:absolute;inset:7px;border:1px solid #c8c6c1;pointer-events:none}
+.coach-paper-rule{position:absolute;top:0;left:0;width:95px;height:6px;background:#fb6d78;transform:skewX(-28deg);transform-origin:top left}
+#coach-mission-number{position:absolute;right:20px;top:3px;font:900 100px/1 var(--premium-display),sans-serif;color:#d7d1dd66;pointer-events:none}
+.coach-heading{position:relative;z-index:1;padding-right:75px}
+#campaign-coach small{font-size:14px;font-weight:700;letter-spacing:.08em;color:#478e88;margin-bottom:8px}
+#campaign-coach strong{display:block;font:900 31px/1.25 var(--premium-display),SimSun,serif;color:#30363b}
+.coach-briefing-meta{display:flex;gap:30px;margin-top:19px;padding-bottom:13px;border-bottom:1px solid #d9d5d0}
+.coach-briefing-meta>div{display:flex;gap:10px;align-items:baseline}.coach-briefing-meta span{font-size:13px;color:#72777c}.coach-briefing-meta b{font-size:18px;font-variant-numeric:tabular-nums}
+.mission-wave-rail{display:flex;align-items:center;gap:6px;margin:13px 0 16px}
+.mission-wave-rail>span{flex:1;text-align:center;background:#e7e5e9;border-bottom:2px solid #c5bdcc;padding:5px 6px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;color:#72727b}
+.mission-wave-rail>span.last{background:#ffe1e1;border-color:#ef7782;color:#a94f5b}.mission-wave-rail>span.done{background:#cef0e7;border-color:#7dbdb1;color:#438f85}.mission-wave-rail>span.current{color:#fff;background:#319d91;border-color:#16776e}.mission-wave-rail>span.current.last{background:#d76572;border-color:#b74050}
+.coach-copy-row{display:grid;grid-template-columns:100px 1fr;align-items:start;gap:18px;margin:8px 0 13px}
+.coach-copy-row figure{margin:0;text-align:center}.coach-copy-row img{display:block;width:100px;height:115px;object-fit:contain;object-position:center bottom;background:linear-gradient(145deg,#e3f0eb,#e8e0ec);border-bottom:3px solid #69bfb0;border-radius:2px}
+.coach-copy-row figcaption{font-size:11px;line-height:1.5;color:#71747c;margin-top:5px}
+#campaign-coach p{font-size:17px;line-height:1.65;margin:0;max-height:220px;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+#coach-objective{padding:10px 0;border-top:1px dashed #c8c5c2;color:#697773;font-size:14px;font-weight:700}
+.coach-actions{position:relative;z-index:1;gap:11px;margin-top:10px;flex-wrap:wrap}.coach-actions button{font-size:18px;border-radius:1px;padding:12px 23px;border:1px solid #4c5559;background:#03b9af;color:#fff;box-shadow:3px 3px 0 #55536720}.coach-actions button:hover{filter:brightness(1.06)}.coach-actions button:focus-visible{outline:3px solid #6c4c8b;outline-offset:3px}
+#coach-start>span{margin-left:25px}#coach-skip{font-size:14px;padding:9px 4px;border:0;box-shadow:none;color:#777580}
+.coach-held{margin-left:auto;color:#81858a;font-size:11px}.coach-held::before{content:'Ⅱ';padding-right:5px;color:#b4a179}
+#campaign-coach[data-kind=guide]{width:490px}#campaign-coach[data-kind=guide] .coach-briefing-meta,#campaign-coach[data-kind=guide] #coach-route,#campaign-coach[data-kind=guide] #coach-objective{display:none}#campaign-coach[data-kind=guide] .coach-copy-row{margin-top:22px}
+#campaign-wave-cue{display:grid;grid-template-columns:auto 1fr;gap:5px 15px;width:420px;padding:13px 17px;background:#fffdf5f5;border:1px solid #b2b2b6;border-left:5px solid #4eb5a7;box-shadow:4px 4px 0 #22273920;transform-origin:left center}
+#campaign-wave-cue small{grid-row:1/3;writing-mode:vertical-rl;font-size:12px;letter-spacing:.2em;color:#6c9991;padding-right:8px;border-right:1px solid #d0d5d1}#campaign-wave-cue strong{font:900 23px/1.3 var(--premium-display),SimSun,serif}#campaign-wave-cue span{font-size:14px;color:#67717a}#campaign-wave-cue .mission-wave-rail{grid-column:2;margin:5px 0 0}#campaign-wave-cue .mission-wave-rail>span{font-size:11px;padding:3px}
+#campaign-wave-cue.final-wave{border-left-color:#ef7080;background:linear-gradient(110deg,#fff5ef,#fffdf9);animation:final-wave-enter .45s cubic-bezier(.2,.8,.2,1)}#campaign-wave-cue.final-wave small{color:#bc5a66}#campaign-wave-cue.final-wave strong{color:#9f4b57}
+#campaign-clear-path{position:absolute;left:110px;top:40px;width:600px;z-index:4;padding:14px 15px;background:#faf8f2e8;border-left:3px solid #45b6a6;animation:coach-enter .4s ease-out}#campaign-clear-path strong{display:block;font:900 21px/1.3 var(--premium-display),SimSun,serif;color:#48625c}#campaign-clear-path>div{display:flex;gap:5px;margin-top:10px}#campaign-clear-path i{height:8px;flex:1;transform:skewX(-25deg);background:#ddd9e1}#campaign-clear-path i.cleared{background:#8fcbbb}#campaign-clear-path i.just-cleared{background:#ef8090;animation:clear-mark .7s ease-out}
+@keyframes final-wave-enter{from{opacity:0;transform:translateX(-25px)}to{opacity:1;transform:translateX(0)}}
+@keyframes clear-mark{from{transform:skewX(-25deg) scaleY(2);background:#fff0c7}to{transform:skewX(-25deg) scaleY(1);background:#ef8090}}
+.reduce-motion #campaign-wave-cue.final-wave,.reduce-motion #campaign-clear-path,.reduce-motion #campaign-clear-path i.just-cleared{animation:none}
+@media(prefers-reduced-motion:reduce){#campaign-wave-cue.final-wave,#campaign-clear-path,#campaign-clear-path i.just-cleared{animation:none}}
+@media(max-height:600px){
+ #campaign-coach{top:140px;right:24px;width:660px;padding:22px 25px;max-height:610px;overflow-y:auto}#campaign-coach[data-kind=guide]{width:600px}
+ #campaign-coach small{font-size:21px}#campaign-coach strong{font-size:34px}.coach-briefing-meta{gap:24px;margin-top:12px;padding-bottom:8px}.coach-briefing-meta span{font-size:20px}.coach-briefing-meta b{font-size:25px}
+ .mission-wave-rail{margin:10px 0}.mission-wave-rail>span{font-size:20px;padding:5px}.coach-copy-row{grid-template-columns:105px 1fr;gap:16px}.coach-copy-row img{width:105px;height:123px}.coach-copy-row figcaption{font-size:19px}#campaign-coach p{font-size:25px;line-height:1.55;max-height:185px}#coach-objective{font-size:21px}
+ .coach-actions button{font-size:26px;padding:16px 20px}#coach-skip{font-size:23px;padding:14px 4px}.coach-held{font-size:19px}
+ #campaign-wave-cue{width:560px;top:155px}#campaign-wave-cue strong{font-size:30px}#campaign-wave-cue span{font-size:23px}#campaign-wave-cue small{font-size:20px}#campaign-wave-cue .mission-wave-rail>span{font-size:18px}
+}

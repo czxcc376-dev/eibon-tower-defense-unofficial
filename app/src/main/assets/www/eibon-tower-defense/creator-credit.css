@@ -1,0 +1,88 @@
+/* Main-menu identity, using the game's existing secondary-button contour. */
+.premium-ui #menu .menu-edition {
+  position: absolute;
+  z-index: 4;
+  top: 18px;
+  left: 22px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 50px;
+  max-width: calc(100% - 52px);
+  color: #303238;
+  white-space: nowrap;
+}
+.premium-ui #menu .menu-edition-version {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 7px 14px 9px 16px;
+  background: #303238;
+  color: #fbf9f5;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  font: 700 14px/1.1 'Microsoft YaHei', 'PingFang SC', sans-serif;
+}
+.premium-ui #menu .menu-edition-version strong {
+  color: #5fe4d5;
+  font: 900 25px/1 var(--premium-display), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.premium-ui #menu .menu-author {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 218px;
+  height: 50px;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 17px 5px;
+  border: 0;
+  color: #303238;
+  font: 700 19px/1.2 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  text-decoration: none;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), filter 180ms ease-out !important;
+}
+.premium-ui #menu .menu-author-brand {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.premium-ui #menu .menu-author-platform,
+.premium-ui #menu .menu-author-separator {
+  font-size: 14px;
+}
+.premium-ui #menu .menu-author strong { font-weight: 700; }
+.premium-ui #menu .menu-author-arrow {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-left: 3px;
+  color: #00776f;
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1);
+}
+.premium-ui #menu .menu-author:is(:hover,:focus-visible) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+.premium-ui #menu .menu-author:is(:hover,:focus-visible) strong { text-decoration: underline; }
+.premium-ui #menu .menu-author:is(:hover,:focus-visible) .menu-author-arrow { transform: translate(2px,-2px); }
+.premium-ui #menu .menu-author:active { transform: translateY(1px); }
+.premium-ui #menu .menu-edition ::selection { background: #5fe4d5; color: #303238; }
+
+/* Preserve a comfortable touch area without enlarging the visible nameplate. */
+.premium-ui #menu .menu-author::before { content: ''; position: absolute; inset: -9px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-ui #menu .menu-author,
+  .premium-ui #menu .menu-author-arrow { transition: none !important; }
+  .premium-ui #menu .menu-author:is(:hover,:focus-visible,:active),
+  .premium-ui #menu .menu-author:is(:hover,:focus-visible) .menu-author-arrow { transform: none; }
+}
+.premium-ui.reduce-motion #menu .menu-author,
+.premium-ui.reduce-motion #menu .menu-author-arrow { transition: none !important; }
+.premium-ui.reduce-motion #menu .menu-author:is(:hover,:focus-visible,:active),
+.premium-ui.reduce-motion #menu .menu-author:is(:hover,:focus-visible) .menu-author-arrow { transform: none; }

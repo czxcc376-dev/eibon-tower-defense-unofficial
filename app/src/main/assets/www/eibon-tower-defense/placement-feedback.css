@@ -1,0 +1,13 @@
+/* The drag proxy moves on the compositor; the board owns the precise landing cue. */
+#drag-ghost{will-change:transform;contain:layout style;transition:none}
+#drag-ghost canvas{animation:none}
+#drag-ghost.over-board canvas{opacity:0}
+#drag-ghost.over-board span{opacity:0}
+#drag-ghost.invalid.over-board span{opacity:1}
+#drag-ghost.invalid.over-board canvas{opacity:.4}
+.unit-card.dragging{transition:none}
+/* Keep tray hit targets still; lifting the button makes its bottom edge lose hover. */
+.premium-ui .app .deployment .unit-card,
+.premium-ui .app .deployment .tool-card,
+.premium-ui .app #supply-button{transform:none!important;translate:0 0!important;scale:1!important}
+.premium-ui .app.shovel-active .deployment .unit-card:hover .portrait{transform:none;filter:none}

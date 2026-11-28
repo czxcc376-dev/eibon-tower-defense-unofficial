@@ -1,0 +1,6 @@
+.premium-ui .app #boss-pressure-state{position:absolute;left:344px;right:94px;top:52px;font-size:11px;line-height:14px;font-weight:700;white-space:nowrap;text-align:center;color:#777377}
+.premium-ui .app #boss-pressure-state[data-state="boosted"]{color:#ad4a2c}
+.premium-ui .app #boss-pressure-state[data-state="suppressed"]{color:#158575}
+.premium-ui .app .boss-meter>.boss-cast-warning{bottom:auto;height:auto;min-height:24px;line-height:1.25}
+.premium-ui .app .boss-meter>.boss-cast-warning:not([hidden]){display:flex;align-items:center;gap:8px}
+.premium-ui .app #boss-cast-label{min-width:0}

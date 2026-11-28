@@ -1,0 +1,213 @@
+/* Every portrait is clipped inside its opaque card; labels sit in dedicated bands. */
+.premium-ui #menu .menu-modes #day-button,.premium-ui #menu .menu-modes #day-button .pop-button-content{transform:none}
+.premium-ui #menu .menu-modes{gap:12px;left:0;right:0}
+.premium-ui #menu #day-button .mode-symbol{top:22px}
+.premium-ui #menu #day-button span{top:101px}
+.premium-ui #menu #day-button .mode-symbol{left:calc(50% - 48px);width:133px;height:91px;top:29px;opacity:.12;transform:rotate(-8deg)}
+.premium-ui #menu #day-button .mode-stripes,.premium-ui .action-stripes{display:none}
+.premium-ui #menu #day-button .mode-glint{left:41px;bottom:40px;width:29px;height:29px}
+.premium-ui #menu #day-button span{left:14px;top:104px;font-size:44px}
+.premium-ui #menu #day-button small{left:2px;bottom:44px}
+.premium-ui #menu #endless-button .mode-stripes{right:53px;bottom:28px;width:26px;height:13px}
+.premium-ui #menu #quick-start-button .action-glint{left:15px;top:-23px;width:65px;height:65px}
+.premium-ui #menu #endless-button span{bottom:66px}
+.premium-ui #deck-picker .deck-card .avatar-window,.premium-ui .app .deployment .unit-card .avatar-window{left:7%;right:7%;top:5%;width:86%;height:60%;clip-path:polygon(25% 0,91% 0,100% 10%,100% 100%,0 100%,0 22%,17% 22%);background:#f5edf8;overflow:hidden}
+.premium-ui #deck-picker .deck-card .avatar-window .deck-portrait,.premium-ui .app .deployment .unit-card .avatar-window .portrait{object-fit:cover;object-position:center 40%;height:100%;width:100%;max-width:none;max-height:none}
+.premium-ui .roster-number{position:absolute;left:10%;top:5%;width:15%;height:13%;display:flex;align-items:center;justify-content:center;font:900 italic 15px EibonImpact,sans-serif;z-index:5;color:#2c3033}
+.premium-ui #deck-picker .deck-card[data-kind="chaos"] .deck-portrait,.premium-ui #deck-picker .deck-card[data-kind="zero"] .deck-portrait,.premium-ui #deck-picker .deck-card[data-kind="elyms"] .deck-portrait,.premium-ui #deck-picker .deck-card[data-kind="exe"] .deck-portrait,.premium-ui .unit-card:is([data-kind="chaos"],[data-kind="zero"],[data-kind="elyms"],[data-kind="exe"]) .portrait{object-position:center 35%}
+.premium-ui #deck-picker .deck-card>strong{top:66%;height:15%;font-size:17px}
+.premium-ui #deck-picker .deck-card>small:not(:last-child){top:82%;height:13%}
+.premium-ui #deck-picker .deck-slot>img{left:8%;right:8%;top:6%;width:84%;height:59%;object-fit:cover;object-position:center 40%;clip-path:polygon(25% 0,90% 0,100% 10%,100% 100%,0 100%,0 23%,18% 23%);background:#f4edf8}
+.premium-ui #deck-picker .deck-slot>span{left:9%;top:4%;width:18%;height:13%;display:flex;align-items:center;justify-content:center;font-size:12px;z-index:4}
+.premium-ui #deck-picker .deck-slot>strong{top:67%;height:14%;font-size:11px}
+.premium-ui #deck-picker .deck-slot>small{top:82%;height:13%}
+.premium-ui .app .deployment .unit-card .card-key{left:9%;top:5%;width:17%;height:12%;font-size:17px}
+.premium-ui .app .deployment .unit-card .card-details{top:65%;height:31%;grid-template-rows:50% 50%}
+.premium-ui .app .deployment .unit-card .card-cost .attribute-icon{position:static;width:19px;height:19px;background:none;border:0;padding:0}
+.premium-ui .app .deployment .card-cost .cost-fons{width:25px;height:22px}
+.premium-ui #deck-picker #deck-wallpaper.premium-illustration{left:25px;top:118px;width:365px;height:545px;object-fit:cover;object-position:center;clip-path:polygon(8% 0,94% 0,100% 4%,100% 92%,90% 100%,0 100%,0 6%)}
+.premium-ui #campaign-map .chapter-card .chapter-portrait{left:9%;top:9%;width:82%;height:59%;object-fit:cover;object-position:center 40%;clip-path:polygon(12% 0,96% 0,100% 7%,100% 100%,0 100%,0 18%);background:#f4edf8}
+.premium-ui #campaign-map .chapter-card .chapter-number,.premium-ui #campaign-map .chapter-card.added-chapter .chapter-number{left:19px;top:19px;font:900 italic 29px EibonImpact,sans-serif;min-width:53px;text-align:center;background:#fbf9f5;clip-path:polygon(12% 0,100% 0,85% 100%,0 100%);padding:4px 8px;z-index:3}
+.premium-ui #campaign-map .chapter-card>strong,.premium-ui #campaign-map .chapter-card.added-chapter>strong{top:70%;font-size:26px}
+.premium-ui .chapter-card .chapter-wave{top:auto;bottom:19px;left:23px;font-size:11px;max-width:80px}
+.premium-ui #campaign-map .chapter-card>small,.premium-ui #campaign-map .chapter-card.added-chapter>small{left:117px;right:22px;bottom:15px;height:40px;font-size:17px}
+.premium-ui .chapter-card .chapter-decoration{right:24px;top:24px;z-index:3}
+.premium-ui .chapter-preview-art{height:205px;gap:10px;margin-top:16px}
+.premium-ui .chapter-preview-art img{width:44%;height:190px;object-fit:cover;object-position:center 40%;margin:0;clip-path:polygon(12% 0,100% 0,100% 88%,88% 100%,0 100%,0 12%);background:#f4edf8}
+.premium-ui #premium-chapter-detail header{padding-top:14px}
+.premium-ui #premium-chapter-detail header>span{font-size:35px}
+.premium-ui .pause-emblem{width:72px;height:72px;left:calc(50% - 36px);top:-22px}
+.premium-ui .pause-emblem img{width:29px;height:29px}
+.premium-ui .close-button{width:58px;height:58px;right:30px;top:38px;padding:16px}
+.premium-ui .pause-panel{padding-top:88px}
+.premium-ui .pause-panel #resume-button{height:139px;margin-top:32px}
+.premium-ui .app #lane-buffs .premium-lane{width:auto;max-width:64px;height:27px;min-height:0;padding:0;display:flex;gap:2px;flex-wrap:wrap;border:0;border-radius:0;background:none;box-shadow:none;pointer-events:auto;opacity:1}
+.premium-ui .app #lane-buffs .premium-lane img{width:26px;height:26px;filter:drop-shadow(0 1px 1px #1e302840)}
+.premium-ui .app #lane-buffs .premium-lane[hidden]{display:none!important}
+.premium-ui .app #lesson-intel{left:auto;right:25px;top:145px;width:310px;background:#fffaf2;border:1px solid #5e6d67;border-radius:4px;z-index:8}
+.premium-ui .app .dashboard #battle-intel-button{right:7px;top:82px}
+.premium-ui .app .dashboard #tactical-toggle{right:112px;top:82px}
+.premium-ui .app #lesson-intel summary{font-size:18px;line-height:1.5}
+.premium-ui .app #lesson-intel p{font-size:15px}
+.premium-ui .app .deployment .tool-card,.premium-ui .app #supply-button{height:159px}
+.premium-ui .app .deployment .tool-art{top:14%;height:49%}
+.premium-ui .app .deployment .tool-caption{top:65%;height:26%}
+.premium-ui .app .deployment .tool-caption strong{font-size:26px}
+.premium-ui .app .deployment .tool-card::before,.premium-ui .app #supply-button::after{display:none}
+.premium-ui .deck-card-frame{display:none!important}
+.premium-ui .settings-panel .close-button{top:45px}
+.premium-ui [data-premium-frame]:disabled,.premium-ui .app .deployment .unit-card.poor:not(.selected){opacity:1!important;filter:grayscale(.8)}
+.premium-ui [data-premium-frame]:disabled>*,.premium-ui .app .deployment .unit-card.poor:not(.selected)>*{opacity:.55}
+.premium-ui .premium-lane:focus-visible{outline:2px solid #008a78;outline-offset:3px}
+/* A half-body illustration is presented as a framed colleague portrait. */
+.premium-ui .cast-showcase{position:relative;isolation:isolate;flex:none}
+.premium-ui #deck-picker .deck-showcase{position:absolute;left:24px;top:132px;width:376px;height:504px}
+.premium-ui #deck-picker .deck-showcase #deck-wallpaper.premium-illustration{position:absolute;inset:27px 18px 47px;width:calc(100% - 36px);height:calc(100% - 74px);object-fit:cover;object-position:center top;clip-path:polygon(32px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 32px);z-index:1}
+.premium-ui .cast-index{position:absolute;left:26px;top:15px;z-index:2;display:grid;place-items:center;width:58px;height:43px;background:#fbf9f5;clip-path:polygon(15px 0,100% 0,calc(100% - 12px) 100%,0 100%,0 15px);font:900 italic 27px EibonImpact,sans-serif;color:#303238}
+.premium-ui .cast-stamp{position:absolute;bottom:23px;right:51px;font:700 12px 'Microsoft YaHei',sans-serif;letter-spacing:.12em;color:#69616e}
+.premium-ui #deck-picker .hero-caption{top:694px;bottom:auto;left:25px;right:20px}
+.premium-ui #deck-picker #hero-name{font-size:50px;margin-bottom:13px}
+.premium-ui #deck-picker #hero-description{max-height:116px;margin-top:0}
+.premium-ui .archive-hero{justify-content:flex-start;padding-top:24px}
+.premium-ui .archive-hero .cast-showcase{width:450px;height:586px}
+.premium-ui #archive-portrait{position:absolute;left:18px;top:27px;width:calc(100% - 36px);height:calc(100% - 74px);object-fit:cover;object-position:center top;clip-path:polygon(32px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 32px)}
+.premium-ui #archive-name{margin-top:24px;font-size:46px}
+.premium-ui #archive-role{flex-wrap:wrap;text-align:center;max-width:460px;line-height:1.5}
+.premium-ui .archive-roster-nav button{padding:10px 22px;gap:19px}
+.premium-ui .archive-roster-nav button img{width:73px;height:73px;object-fit:cover;object-position:center 25%;align-self:center;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.premium-ui #deck-picker .deck-card .avatar-window .deck-portrait,.premium-ui .app .deployment .unit-card .avatar-window .portrait,.premium-ui #deck-picker .deck-slot>img,.premium-ui #campaign-map .chapter-card .chapter-portrait,.premium-ui .chapter-preview-art img{object-position:center 27%}
+.premium-ui .reaction-example button>img{object-fit:cover;object-position:center 25%;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.premium-ui #reaction-detail .reaction-example{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:16px;height:auto;min-height:124px}
+.premium-ui #reaction-detail .reaction-example:has(>button:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.premium-ui #reaction-detail .reaction-example button{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;min-width:0;height:124px;min-height:124px;padding:13px 24px 18px 18px;gap:16px;text-align:left}
+.premium-ui #reaction-detail .reaction-example button>img{display:block;position:static;align-self:center;flex:0 0 78px;width:78px;height:88px;margin:0;object-fit:cover;object-position:center 22%;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.premium-ui #reaction-detail .reaction-example button>span{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}
+.premium-ui #reaction-detail .reaction-example strong{font:900 26px/1.15 EibonImpact,'Microsoft YaHei',sans-serif;white-space:nowrap}
+.premium-ui #reaction-detail .reaction-example .premium-attribute{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 8px;font-size:18px;line-height:22px}
+.premium-ui #reaction-detail .reaction-example .premium-attribute img{position:static;flex:0 0 22px;width:22px;height:22px;margin:0;object-fit:contain}
+.premium-ui #store .store-product[data-product="zero"] .product-picture{left:50%;right:auto;transform:translateX(-50%);width:160px;height:135px;object-fit:cover;object-position:center 25%;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.premium-ui #result .result-panel #result-crew{left:112px;top:105px;width:600px;height:690px;object-fit:cover;object-position:center top;clip-path:polygon(50px 0,100% 0,100% calc(100% - 50px),calc(100% - 50px) 100%,0 100%,0 50px);border:12px solid #e5dde9;box-sizing:border-box}
+
+/* Foreground rims cover the portrait; the index and its white tab share a layer. */
+.premium-ui .premium-card-rim{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;overflow:visible;opacity:1!important}
+.premium-ui #deck-picker .deck-card .avatar-window,.premium-ui .app .deployment .unit-card .avatar-window{left:10px;right:15px;top:10px;width:calc(100% - 25px);height:calc(65% - 10px);clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%,0 14px);z-index:1}
+.premium-ui #deck-picker .deck-card .avatar-window .deck-portrait,.premium-ui .app .deployment .unit-card .avatar-window .portrait{transform:none;object-position:center 22%;image-rendering:auto}
+.premium-ui #deck-picker .roster-number,.premium-ui .app .deployment .unit-card .card-key,.premium-ui #deck-picker .deck-slot>span{left:6px;top:5px;right:auto;width:var(--index-width);height:var(--index-height);padding:0;z-index:9;display:flex;align-items:center;justify-content:center;background:none;border:0;font-size:15px;line-height:1}
+.premium-ui #deck-picker .deck-slot>span{font-size:11px}
+.premium-ui #deck-picker .deck-card.checked::after,.premium-ui .app .deployment .unit-card.selected::after{z-index:10}
+.premium-ui #deck-picker .deck-slot>img{left:10px;top:10px;width:calc(100% - 25px);height:calc(65% - 10px);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%,0 6px);object-position:center 22%}
+.premium-ui #deck-picker .roster-title,.premium-ui #deck-picker #deck-count,.premium-ui #deck-picker .enemy-intel>h3{top:-18px;height:60px;display:flex;align-items:center}
+.premium-ui #deck-picker .roster-title::after,.premium-ui #deck-picker .enemy-intel>h3::after{right:28px;bottom:19px;width:26px;height:10px}
+.premium-ui #deck-picker .deck-filters button{height:38px;min-width:60px;padding:5px 9px;display:flex;align-items:center;justify-content:center;gap:4px}
+.premium-ui #deck-picker .deck-filters{height:38px;gap:6px;margin-bottom:10px}
+.premium-ui #deck-picker .deck-roster{padding-top:6px}
+.premium-ui #menu .menu-utilities{gap:18px;justify-content:center}
+.premium-ui #menu .menu-utilities button,.premium-ui #menu .menu-utilities button+button,.premium-ui #menu .menu-utilities #menu-store-button{border:0;border-radius:0;padding:0 12px;min-width:132px;gap:10px}
+.premium-ui #menu .menu-utilities button::before,.premium-ui #menu .menu-utilities button::after{content:none!important}
+.premium-ui [data-premium-frame="action"] .action-icon{display:none}
+.premium-ui [data-premium-frame="action"] .action-label{width:76%;padding:0 20px 3px 29px;position:relative;z-index:1}
+.premium-ui [data-premium-frame="action"] .action-sheen{display:none}
+.premium-ui #menu #quick-start-button .action-glint{left:21px;top:-17px;width:54px;height:54px}
+.premium-ui .action-glint{animation:none}
+.premium-ui #deck-picker .deck-card:hover .deck-portrait,.premium-ui .app .deployment .unit-card:hover .portrait{transform:scale(1.025)}
+
+/* Shared foreground corner geometry; the illustration never covers a trim. */
+.premium-ui .premium-portrait-rim{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
+.premium-ui .cast-index{left:80px;top:18px;width:54px;height:42px;z-index:5;font-size:25px}
+.premium-ui .cast-stamp{z-index:5}
+.premium-ui .app .deployment .unit-card .card-details{left:10px;right:15px;width:calc(100% - 25px);top:65%;height:calc(35% - 13px);grid-template-rows:50% 50%;align-items:center}
+.premium-ui .app .deployment .unit-card .card-cost{font-size:23px;padding:0;gap:4px;white-space:nowrap}
+.premium-ui .app .deployment .card-details strong{letter-spacing:0;line-height:1}
+.premium-ui .app .deployment .unit-card .card-cost .cost-fons{width:22px;height:18px;flex:none}
+.premium-ui .app .deployment .unit-card .card-cost .attribute-icon{width:17px;height:17px;flex:none}
+.premium-ui #deck-picker .deck-filters{height:42px;gap:8px;align-items:center}
+.premium-ui #deck-picker .deck-filters button{box-sizing:border-box;width:74px;min-width:74px;height:40px;padding:0 10px;border:0;transform:none;box-shadow:none;font:700 16px 'Microsoft YaHei',sans-serif;line-height:1;gap:6px;text-align:center;white-space:nowrap}
+.premium-ui #deck-picker .deck-filters button[aria-pressed=true]{border:0;box-shadow:none;color:#007e74;filter:none;outline:2px solid #00ad9e;outline-offset:2px}
+.premium-ui #deck-picker .deck-filters button img{position:static;display:block;width:23px;height:23px;flex:0 0 23px;margin:0;padding:3px;transform:none;translate:none;box-sizing:border-box}
+.premium-ui [data-premium-frame="action"] .action-glint{left:35px;top:-13px;width:44px;height:44px}
+.premium-ui #menu #quick-start-button .action-glint{left:35px;top:-13px;width:44px;height:44px}
+.premium-ui [data-premium-frame="action"] .action-label{box-sizing:border-box;display:flex;align-items:center;justify-content:center;align-self:stretch;min-height:100%;line-height:1;padding:0 16px 6px 27px}
+
+/* Dispatch cards: an opaque paper stage contains all motion within the game. */
+.premium-ui .premium-scene-transition{position:absolute;inset:0;z-index:150;overflow:hidden;pointer-events:auto;isolation:isolate;cursor:pointer}
+.premium-ui .scene-sheet{position:absolute;inset:0;overflow:hidden;background:#fbf9f5;will-change:clip-path}
+.premium-ui .scene-sheet::before{content:"";position:absolute;inset:0;background:url('assets/premium-ui-v1/page-background.png') center/cover;opacity:.55}
+.premium-ui .scene-composition{position:absolute;left:50%;top:0;width:1672px;height:941px;transform:translateX(-50%);color:#303238}
+.premium-ui .scene-brand{position:absolute;left:102px;top:68px;width:420px;height:138px;object-fit:contain}
+.premium-ui .scene-backplate{position:absolute;left:770px;top:-160px;width:1020px;height:1240px;background:#303238;transform:rotate(13deg);overflow:hidden}
+.premium-ui .scene-backplate::before{content:"";position:absolute;left:0;top:0;width:19px;height:100%;background:#ff757c}
+.premium-ui .scene-backplate::after{content:"";position:absolute;right:64px;top:0;width:7px;height:100%;background:#00bdb2}
+.premium-ui .scene-backplate svg{position:absolute;left:50px;top:120px;width:900px;height:1000px;fill:none;stroke:#e8e2ea;stroke-width:1;opacity:.16}
+.premium-ui .scene-copy{position:absolute;left:110px;top:335px;width:570px;z-index:2}
+.premium-ui .scene-copy h2{margin:0;max-width:560px;font:900 italic 96px/1.12 EibonImpact,sans-serif;letter-spacing:-.035em;color:#303238;text-wrap:balance}
+.premium-ui .scene-title-rule{display:flex;gap:7px;height:11px;margin:23px 0 27px}
+.premium-ui .scene-title-rule i{display:block;width:55px;background:#ff757c;transform:skewX(-30deg)}
+.premium-ui .scene-title-rule i:last-child{width:90px;background:#00bdb2}
+.premium-ui .scene-copy p{margin:0 0 48px;font:500 23px/1.65 'Microsoft YaHei',sans-serif;color:#62576c}
+.premium-ui .scene-ticket{display:flex;align-items:center;gap:15px;width:365px;height:67px;padding:0 22px;box-sizing:border-box;background:#eee8f1;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);font:900 23px/1 EibonImpact,'Microsoft YaHei',sans-serif}
+.premium-ui .scene-ticket>img{width:28px;height:28px}.premium-ui .scene-ticket svg{margin-left:auto;width:28px;height:28px;color:#008b80}
+.premium-ui .scene-cast{position:absolute;left:760px;top:170px;width:824px;height:625px}
+.premium-ui .scene-colleague{position:absolute;top:40px;width:266px;height:572px;margin:0;transform:rotate(7deg);filter:drop-shadow(0 17px 20px #18172140)}
+.premium-ui .scene-card-paper{position:absolute;inset:0;overflow:hidden;background:#fbf9f5;clip-path:polygon(25px 0,100% 0,100% calc(100% - 25px),calc(100% - 25px) 100%,0 100%,0 25px)}
+.premium-ui .scene-card-picture{position:absolute;inset:13px 13px 88px;overflow:hidden;background:#e9e2ee;clip-path:polygon(14px 0,100% 0,100% 100%,0 100%,0 14px)}
+.premium-ui .scene-card-picture>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.premium-ui .scene-card-attribute{position:absolute;left:19px;top:20px;display:grid;place-items:center;width:38px;height:38px;background:#303238;clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px)}
+.premium-ui .scene-card-attribute img{width:26px;height:26px}
+.premium-ui .scene-colleague figcaption{position:absolute;left:23px;right:23px;bottom:22px;height:53px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center}
+.premium-ui .scene-colleague figcaption strong{font:900 italic 30px/1 EibonImpact,sans-serif}
+.premium-ui .scene-colleague figcaption>span{font:500 12px/1.2 'Microsoft YaHei',sans-serif;color:#62576c}
+.premium-ui .scene-card-rim{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#303238;stroke-width:1.5;pointer-events:none}
+.premium-ui .scene-card-rim path+path{stroke:#9b91a2;stroke-width:.7}
+.premium-ui .scene-card-tab{position:absolute;right:13px;bottom:33px;width:34px;height:11px;background:#ff757c;transform:skewX(-30deg)}
+.premium-ui .scene-colleague-0{left:0;top:54px;transform:rotate(-8deg)}
+.premium-ui .scene-colleague-1{left:254px;top:-12px;height:604px;z-index:2;transform:rotate(2deg)}
+.premium-ui .scene-colleague-1 .scene-card-tab{background:#00bdb2}
+.premium-ui .scene-colleague-1 .scene-card-paper{animation:dispatch-center-float 3.2s ease-in-out infinite}
+.premium-ui .scene-colleague-0 .scene-card-paper{animation:dispatch-side-float 4.1s ease-in-out -.8s infinite}
+.premium-ui .scene-colleague-2 .scene-card-paper{animation:dispatch-side-float 4.4s ease-in-out -2s infinite}
+.premium-ui .scene-boxes{position:absolute;inset:170px 100px 160px 80px;transform:rotate(-13deg)}
+.premium-ui .scene-boxes i{position:absolute;inset:90px 30px;border:2px solid #c9c4d833;transform:rotate(-8deg);animation:dispatch-box-drift 6s ease-in-out infinite}
+.premium-ui .scene-boxes i:nth-child(2){inset:30px 80px;border-color:#00bdb24d;animation-delay:-2s;animation-direction:reverse}
+.premium-ui .scene-boxes i:nth-child(3){inset:130px 5px;border-color:#ff757c40;animation-delay:-4s}
+@keyframes dispatch-center-float{0%,100%{translate:0 0;rotate:-.6deg}50%{translate:0 -23px;rotate:.7deg}}
+@keyframes dispatch-side-float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes dispatch-box-drift{0%,100%{transform:translate(-12px,12px) rotate(-8deg) scale(.94);opacity:.48}50%{transform:translate(17px,-14px) rotate(4deg) scale(1.04);opacity:1}}
+.premium-ui.reduce-motion :is(.scene-card-paper,.scene-boxes i){animation:none}
+@media(prefers-reduced-motion:reduce){.premium-ui :is(.scene-card-paper,.scene-boxes i){animation:none}}
+.premium-ui .scene-colleague-2{left:508px;top:65px;transform:rotate(9deg)}
+.premium-ui .scene-spark{position:absolute;left:725px;top:165px;width:67px;height:67px;z-index:3}
+.premium-ui .scene-footer{position:absolute;left:110px;right:86px;bottom:48px;display:flex;align-items:center;justify-content:space-between;font:500 14px/1.4 'Microsoft YaHei',sans-serif;color:#62576c}
+.premium-ui .scene-skip{display:flex;align-items:center;gap:12px;color:#e8e2ea}
+.premium-ui .scene-skip svg{width:22px;height:22px}
+.premium-ui.reduce-motion .premium-scene-transition{display:none}
+@media(prefers-reduced-motion:reduce){.premium-ui .premium-scene-transition{display:none}.premium-ui .action-glint,.premium-ui .mode-glint{animation:none!important}}
+
+/* Only the left upper corner is cut. Cooldown layers share the frame's exact contour. */
+.premium-ui #deck-picker .deck-card .avatar-window,.premium-ui .app .deployment .unit-card .avatar-window{clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px)}
+.premium-ui #deck-picker .deck-slot>img{clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px)}
+.premium-ui .app .deployment .premium-cooldown-layer{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+.premium-ui .app .deployment .premium-cooldown-layer .cooldown-cover{inset:auto 0 0;width:100%;max-height:100%;background:#252a34a6;transition:height .1s linear}
+.premium-ui .app .deployment .premium-cooldown-layer .cooldown-text{inset:39% auto auto 50%;transform:translateX(-50%);height:34px;min-width:62px;max-width:calc(100% - 24px);padding:3px 8px;border-radius:0;background:#fbf9f5;color:#303238;line-height:28px;font:900 24px/28px EibonImpact,sans-serif;white-space:nowrap}
+
+/* Label centering follows the drawn contour, whose right and lower insets are larger. */
+.premium-ui #campaign-endless-button{display:flex;justify-content:flex-start;align-items:center;padding:0;gap:0;font-size:29px}
+.premium-ui #campaign-endless-button .action-label{width:76%;min-width:0;padding:0 10px 5px 23px;font-size:29px;letter-spacing:0;transform:none;white-space:nowrap}
+.premium-ui #campaign-endless-button .action-glint{display:none}
+.premium-ui #campaign-map .chapter-card>small,.premium-ui #campaign-map .chapter-card.added-chapter>small{inset:auto 22px 15px 130px;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px 5px 13px;font:900 17px/24px EibonImpact,'Microsoft YaHei',sans-serif;letter-spacing:0;transform:none;white-space:nowrap}
+.premium-ui #campaign-map .chapter-card>small img{position:static;display:block;width:20px;height:20px;flex:0 0 20px;margin:0;transform:none;object-fit:contain}
+.premium-ui #campaign-map .chapter-card>small span{position:static;display:block;flex:none;font:inherit;line-height:24px;transform:none}
+.premium-ui #campaign-map .chapter-card .chapter-wave{inset:auto auto 20px 23px;width:96px;max-width:none;height:30px;display:flex;align-items:center;font:700 11px/1.25 'Microsoft YaHei',sans-serif;letter-spacing:0;white-space:nowrap;transform:none}
+
+/* Fullscreen uses the available width without stretching type or icon geometry. */
+.premium-ui .app{max-width:none;width:100%;background:#fcfbff url('assets/premium-ui-v1/page-background.png') center/cover no-repeat}
+.premium-ui #menu .menu-fullscreen #fullscreen-button{display:flex;align-items:center;justify-content:center;gap:12px;width:218px;height:55px;padding:0 22px 5px 17px;white-space:nowrap;line-height:1;box-sizing:border-box}
+.premium-ui #menu #fullscreen-label{flex:none;display:block;white-space:nowrap;font:900 23px/1 EibonImpact,'Microsoft YaHei',sans-serif}
+.premium-ui #menu .menu-fullscreen #fullscreen-button img{flex:0 0 27px;width:27px;height:27px}
+.premium-ui #campaign-map .campaign-panel{width:1672px;max-width:100%;justify-self:center}
+.premium-ui #deck-picker .deck-panel{width:1672px;max-width:100%;justify-self:center}
+.premium-ui .app .dashboard{width:1672px;left:calc(50% - 836px);right:auto}
+.premium-ui .app .deployment{width:1624px;left:calc(50% - 806px);right:auto}
+.premium-ui .app #lane-buffs .premium-lane{width:21px;max-width:21px;height:auto;min-height:21px;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:3px;padding:0;border:0;background:none;box-shadow:none}
+.premium-ui .app #lane-buffs .premium-lane img{width:21px;height:21px;flex:0 0 21px;filter:drop-shadow(0 2px 2px #2c313522)}
+.premium-ui #deck-picker .deck-roster{grid-auto-rows:172px;scroll-padding-block:6px;scroll-snap-type:y proximity}
+.premium-ui #deck-picker .deck-card{height:172px;scroll-snap-align:start}

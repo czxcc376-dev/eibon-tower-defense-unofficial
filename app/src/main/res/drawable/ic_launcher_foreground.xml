@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 应用图标前景：伊波恩门前的一枚门形剪影，保持与游戏主色调一致 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFF6E3"
+        android:pathData="M40,30 h28 a4,4 0 0 1 4,4 v44 a4,4 0 0 1 -4,4 h-28 a4,4 0 0 1 -4,-4 v-44 a4,4 0 0 1 4,-4 z" />
+    <path
+        android:fillColor="#182B24"
+        android:pathData="M44,36 h20 v40 h-20 z" />
+    <path
+        android:fillColor="#FFF6E3"
+        android:pathData="M60,54 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path
+        android:fillColor="#7960EE"
+        android:pathData="M54,20 l6,8 h-12 z" />
+</vector>

@@ -1,0 +1,82 @@
+/* Battle text uses dedicated content boxes inside the shared, unscaled paper rims. */
+.premium-ui .app #conveyor-cards{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;justify-content:start}
+.premium-ui .app .conveyor-heading{left:auto;right:0;bottom:calc(100% + 19px);height:48px;gap:12px;margin:0;padding:10px 23px 15px 18px;border:0;border-radius:0;box-shadow:none;color:#303238;font:700 16px/23px 'Microsoft YaHei',sans-serif;text-shadow:none;white-space:nowrap}
+.premium-ui .app .conveyor-heading small{font:500 15px/23px 'Microsoft YaHei',sans-serif;color:#62576c;opacity:1}
+.premium-ui .app .deployment .conveyor-card{width:100%;min-width:0;flex:none;display:block}
+.premium-ui .app .deployment .conveyor-card>img,.premium-ui .app .deployment .conveyor-card>.queue-item-art{position:absolute;left:10px;right:15px;top:10px;bottom:auto;width:calc(100% - 25px);height:calc(65% - 10px);object-fit:cover;object-position:center 27%;margin:0;clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px)}
+.premium-ui .app .deployment .conveyor-card strong{position:absolute;left:10px;right:15px;top:65%;height:25px;display:flex;align-items:center;justify-content:center;margin:0;font-size:18px;line-height:1;white-space:nowrap;letter-spacing:0}
+.premium-ui .app .deployment .conveyor-card small{position:absolute;left:10px;right:15px;top:81%;height:22px;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;white-space:nowrap}
+.premium-ui .app .deployment .conveyor-card.empty>span{position:absolute;left:10px;right:15px;top:43%;font:500 14px/1.5 'Microsoft YaHei',sans-serif;text-align:center;color:#62576c}
+.premium-ui .app #premium-location{padding:0 8px 5px 3px;gap:13px;line-height:1}
+.premium-ui .app #premium-location span{display:block;line-height:34px;white-space:nowrap}
+.premium-ui .app .dashboard .money{left:314px;width:210px;gap:10px;padding:0 24px 5px 19px}
+.premium-ui .app .dashboard .life{left:532px;width:148px;gap:10px;padding:0 23px 5px 18px}
+.premium-ui .app .dashboard .status strong{display:block;flex:0 0 auto;font-size:28px;line-height:34px;white-space:nowrap;text-align:center;letter-spacing:0}
+.premium-ui .app .dashboard .fons-image{width:35px;height:35px;flex:0 0 35px}
+.premium-ui .app .dashboard .life>img{width:33px;height:33px;flex:0 0 33px}
+.premium-ui .app .shift-clock{padding:0 27px 5px 27px;gap:17px}
+.premium-ui .app .dashboard .wave-box{min-width:0;max-width:none;margin:0;padding:0;gap:15px}
+.premium-ui .app .wave-box>div:first-child{min-width:126px;line-height:32px}
+.premium-ui .app .wave-box strong{display:block;font-size:26px;line-height:32px}
+.premium-ui .app .dashboard .battle-time{width:129px;flex-basis:129px;line-height:32px;gap:9px;white-space:nowrap}
+.premium-ui .app .battle-time img{width:29px;height:29px;flex:0 0 29px}
+.premium-ui .app .dashboard .icon-button{padding:13px 29px 18px 24px;display:flex;align-items:center;justify-content:center}
+.premium-ui .app .dashboard #speed-button{justify-content:center;padding:0 20px 5px 15px;gap:5px;line-height:32px}
+.premium-ui .app .dashboard #speed-button img{width:34px;height:31px;flex:0 0 34px}
+.premium-ui .app .dashboard #speed-label{display:block;line-height:32px;white-space:nowrap}
+.premium-ui .app .dashboard :is(#battle-intel-button,#tactical-toggle){padding:0 15px 5px 10px;line-height:28px;white-space:nowrap}
+
+/* Alerts sit below the clock, leaving the deployment and resource strip clear. */
+.premium-ui .app .toast{top:86px;bottom:auto;left:50%;width:max-content;max-width:800px;min-height:59px;display:flex;align-items:center;justify-content:center;gap:13px;padding:15px 31px 20px 26px;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;color:#303238;font:700 20px/1.5 'Microsoft YaHei',sans-serif;text-align:center;text-wrap:pretty;z-index:8}
+.premium-ui .app .toast::before{content:'';width:24px;height:24px;flex:0 0 24px;background:url('assets/ui-icons/shield.svg') center/contain no-repeat}
+.premium-ui .app #terrain-alert{top:154px;right:auto;left:50%;transform:translateX(-50%);max-width:700px;min-height:51px;padding:12px 29px 17px 24px;border:0;border-radius:0;box-shadow:none;color:#303238;font:700 18px/1.5 'Microsoft YaHei',sans-serif;text-align:center;text-wrap:pretty;white-space:normal}
+.premium-ui .app #lesson-intel{top:143px;right:25px;left:auto;width:352px;padding:32px 28px 27px 24px;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;animation:none;color:#303238}
+.premium-ui .app #lesson-intel summary{font:900 21px/1.5 EibonImpact,'Microsoft YaHei',sans-serif;padding:0 0 10px;cursor:pointer}
+.premium-ui .app #lesson-intel p{font:500 17px/1.65 'Microsoft YaHei',sans-serif;color:#62576c;margin:0;overflow-wrap:anywhere}
+.premium-ui .app .boss-banner{padding:34px 38px 29px;line-height:1.5;box-shadow:none;animation:none}
+
+/* Scene loot and ordinary tools use the same paper, ink, coral and teal system. */
+.premium-ui .app #field-tray{left:0;bottom:calc(100% + 6px);right:auto;width:max-content;max-width:calc(100% - 245px);height:60px;gap:8px;padding:4px 18px 6px 14px;border:0;border-radius:0;box-shadow:none;color:#303238;opacity:1}
+.premium-ui .app #field-tray .field-tray-label{height:50px;flex-shrink:0;gap:7px;padding:0 5px;border:0;background:none;color:#303238;clip-path:none;font:900 17px/1 EibonImpact,'Microsoft YaHei',sans-serif;cursor:pointer;touch-action:manipulation}
+.premium-ui .app #field-tray .field-tray-label strong{font:inherit;letter-spacing:0}
+.premium-ui .app #field-tray .field-tray-label svg{width:21px;height:21px;color:#62576c;flex:none}
+.premium-ui .app #field-tray .field-tray-label .field-tray-chevron{width:14px;height:14px;transition:transform 160ms cubic-bezier(.16,1,.3,1)}
+.premium-ui .app #field-tray .field-tray-label[aria-expanded=true] .field-tray-chevron{transform:rotate(180deg)}
+.premium-ui .app #field-tray .field-tray-label:is(:hover,:focus-visible){color:#006c64;outline:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.premium-ui .app #field-tray .field-tray-label:active{transform:translateY(1px)}
+.premium-ui .app #field-tray .field-tray-stock{min-width:20px;padding:2px 4px;color:#006c64;font:900 16px/1 EibonImpact,'Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums;text-align:center}
+.premium-ui .app #field-tray .field-tray-content{min-width:0;display:flex;align-items:center;gap:8px;padding-left:8px;border-left:1px solid #c9c1cc;animation:field-tray-reveal 160ms cubic-bezier(.16,1,.3,1)}
+.premium-ui .app #field-tray :is(.field-tray-content,.field-tray-stock)[hidden]{display:none!important}
+.premium-ui .app #field-tray.is-collapsed{gap:0}
+.premium-ui .app #field-tray .field-tray-items{min-width:0}
+.premium-ui .app #field-tray .field-empty{display:block;padding:0 6px;font:500 15px/1.5 'Microsoft YaHei',sans-serif;color:#62576c;white-space:nowrap}
+.premium-ui .app #field-tray .field-item{grid-template-columns:46px minmax(0,1fr) 36px;gap:7px;width:240px;height:46px;min-height:46px;padding:5px 17px 10px 12px;border:0;clip-path:none;box-shadow:none;filter:none;transform:none;color:#303238;opacity:1}
+.premium-ui .app #field-tray .field-item::before,.premium-ui .app #field-tray .field-item::after{content:none}
+.premium-ui .app #field-tray .field-item canvas{width:46px;height:27px}
+.premium-ui .app #field-tray .field-item-name{font:900 17px/25px EibonImpact,'Microsoft YaHei',sans-serif;letter-spacing:0;white-space:nowrap}
+.premium-ui .app #field-tray .field-item-count{align-items:baseline;gap:3px;color:#303238;font:900 20px/25px EibonImpact,'Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+.premium-ui .app #field-tray .field-item-count small{font:700 12px/1 'Microsoft YaHei',sans-serif;color:#62576c}
+.premium-ui .app #field-tray .field-item:disabled{color:#716878;filter:none}
+.premium-ui .app #field-tray .field-item:disabled :is(canvas,.field-item-name,.field-item-count){opacity:.55}
+.premium-ui .app #field-tray .field-item:is(:focus-visible,[aria-pressed=true]){outline:3px solid #008b80;outline-offset:1px}
+.premium-ui .app #field-tray .field-tray-tip{max-width:260px;padding:0 3px;font:500 15px/1.5 'Microsoft YaHei',sans-serif;color:#62576c;text-shadow:none}
+@keyframes field-tray-reveal{from{opacity:.65;transform:translateX(-4px)}to{opacity:1;transform:translateX(0)}}
+@media(max-height:500px){
+  .premium-ui .app #field-tray{height:66px}
+  .premium-ui .app #field-tray .field-tray-label{height:56px;font-size:21px}
+  .premium-ui .app #field-tray .field-tray-label svg{width:25px;height:25px}
+  .premium-ui .app #field-tray .field-item{width:270px;height:56px;min-height:56px;grid-template-columns:50px minmax(0,1fr) 40px}
+  .premium-ui .app #field-tray .field-item-name{font-size:21px}
+  .premium-ui .app #field-tray .field-item-count{font-size:23px}
+  .premium-ui .app #field-tray :is(.field-tray-tip,.field-empty){font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.premium-ui .app #field-tray .field-tray-content{animation:none}.premium-ui .app #field-tray .field-tray-chevron{transition:none}}
+.premium-ui .app .deployment :is(.tool-card,#supply-button) .tool-art{left:15px;right:20px;top:20px;width:auto;height:83px}
+.premium-ui .app .deployment :is(.tool-card,#supply-button) .tool-symbol{width:65px;height:65px;filter:brightness(0) saturate(100%) opacity(.8)}
+.premium-ui .app .deployment :is(.tool-card,#supply-button) .tool-caption{left:14px;right:19px;top:108px;width:auto;height:32px}
+.premium-ui .app .deployment .tool-caption strong{font-size:25px;line-height:32px;letter-spacing:0}
+.premium-ui .app #supply-panel{padding:38px 29px 30px}
+.premium-ui .app #supply-panel>strong{margin-bottom:17px;font-size:25px;line-height:32px}
+.premium-ui .app #supply-panel button{min-height:54px;padding:11px 24px 16px 19px;font:700 18px/27px 'Microsoft YaHei',sans-serif}
+.premium-ui .app #supply-panel .item-slot{min-height:54px!important;padding:11px 24px 16px 19px;gap:12px}
+.premium-ui .app #supply-panel>small{display:block;padding:8px 4px 0;font:500 15px/1.6 'Microsoft YaHei',sans-serif;color:#62576c}

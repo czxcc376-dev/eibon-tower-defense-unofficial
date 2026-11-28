@@ -1,0 +1,4 @@
+/* Original flat book illustration occupies only the pause card's lower margin. */
+.premium-ui .pause-panel .pause-book-art{position:absolute;right:31px;bottom:20px;width:151px;height:151px;object-fit:contain;opacity:.82;pointer-events:none;user-select:none;z-index:0}
+.premium-ui .pause-panel>h2,.premium-ui .pause-panel>p,.premium-ui .pause-panel>.pause-actions,.premium-ui .pause-panel>#pause-sound,.premium-ui .pause-panel>#resume-button{position:relative;z-index:1}
+.premium-ui .pause-panel .pause-actions #cashout-button{font-size:27px;color:#343c42;-webkit-text-fill-color:#343c42;text-shadow:none}
