@@ -39,7 +39,6 @@
     infiniteWaves: false,
     // 实用
     showHud: false,
-    perfAuto: true,
     perfTier: '',
     // 抽象
     watermarkSplashShown: false,
@@ -51,7 +50,7 @@
 
   function readState() {
     try {
-      const host = window.EibonModHost;
+      const host = window.EibonBridge ? window.EibonBridge('EibonModHost') : window.EibonModHost;
       const raw = host && host.load ? host.load() : localStorage.getItem(MOD_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -67,7 +66,7 @@
   function persist() {
     const raw = JSON.stringify(state);
     try {
-      const host = window.EibonModHost;
+      const host = window.EibonBridge ? window.EibonBridge('EibonModHost') : window.EibonModHost;
       if (host && host.save) host.save(raw);
       else localStorage.setItem(MOD_KEY, raw);
     } catch (e) {
@@ -132,6 +131,22 @@
     const originalPlace = proto.place;
     patches.place = originalPlace;
     proto.place = function (kind, lane, col) {
+      // 突破三叠：同格已有三叠时，手动追加一层
+      if (state.rankLimit) {
+        const existing = this.units.find((u) => u.lane === lane && u.col === col && u.kind === kind);
+        if (existing && (existing.rank || 1) >= 3) {
+          const def = (getApi().UNITS || {})[kind];
+          if (def && this.money >= def.cost) {
+            this.money -= def.cost;
+            this.spent += def.cost;
+            existing.rank = (existing.rank || 3) + 1;
+            existing.hp = Math.max(existing.hp, def.hp * 1.5);
+            existing.maxHp = Math.max(existing.maxHp || 0, existing.hp);
+            this.feedback('突破三叠 ×' + existing.rank, lane, existing.x, '#ae527c');
+            return { ok: true, unit: existing };
+          }
+        }
+      }
       const before = this.money;
       const result = originalPlace.call(this, kind, lane, col);
       if (result && result.ok && state.freeDeploy) {
@@ -189,6 +204,7 @@
       }
       if (state.infiniteWaves) game.maxWaves = Infinity;
 
+
       if (state.freezeEnemies && game.enemies) {
         for (const e of game.enemies) {
           if (e._modSpeed === undefined) e._modSpeed = e.speed;
@@ -215,16 +231,21 @@
         game.waveWait = Math.max(game.waveWait, 6.1);
       }
 
+      // 时间缩放：缩放单步 dt，作用于所有模拟步
+      const scaled = dt * (Number(state.timeScale) || 1);
       const extra = Math.max(0, Math.round(state.speedFactor) - 1);
       for (let i = 0; i < extra; i++) {
         if (game.phase !== 'running') break;
-        game.tick(dt);
+        game.tick(scaled);
       }
+      // 即使 speedFactor 为 1，时间缩放也要生效
+      if (extra === 0 && scaled !== dt) game.tick(scaled);
 
       if (state.autoBattle) autoDeploy(game);
     }
 
     updateHud(game);
+    paintSeeThrough(game);
   }
 
   /** 自动战斗：把当前编队按最省的方式铺到空位上 */
@@ -292,6 +313,62 @@
     ];
     if (perf) parts.push(`${perf.fps}fps·${perf.label}`);
     hudNode.textContent = parts.join(' · ');
+  }
+
+  /* ---------------- 战场透视 ---------------- */
+
+  let seeCanvas = null;
+
+  function paintSeeThrough(game) {
+    if (!state.seeThrough || !game || game.phase !== 'running' || !game.enemies) {
+      if (seeCanvas) seeCanvas.hidden = true;
+      return;
+    }
+    const stage = document.getElementById('stage');
+    if (!stage) return;
+    if (!seeCanvas) {
+      seeCanvas = document.createElement('canvas');
+      seeCanvas.className = 'eibon-mod-seethrough';
+      seeCanvas.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:60;width:100%;height:100%';
+      // stage 内部有 canvas#game 与多个绝对定位层，把透视层挂到 stage 上并保证层级最高
+      stage.appendChild(seeCanvas);
+    }
+    const rect = stage.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+    if (seeCanvas.width !== w || seeCanvas.height !== h) {
+      seeCanvas.width = w;
+      seeCanvas.height = h;
+    }
+    seeCanvas.hidden = false;
+    const ctx = seeCanvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.font = '700 11px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+
+    for (const e of game.enemies) {
+      if (!e || e.hp <= 0) continue;
+      // 敌人横向位置按格子比例换算到 stage 宽度
+      const cols = 11;
+      const x = (e.x / cols) * rect.width;
+      const laneH = rect.height / 5;
+      const y = (e.lane + 0.5) * laneH;
+      if (x < -40 || x > rect.width + 40) continue;
+
+      const label = `${Math.ceil(e.hp)}${e.armor > 0 ? '/' + Math.ceil(e.armor) : ''}`;
+      const textW = ctx.measureText(label).width + 8;
+      ctx.fillStyle = 'rgba(10, 18, 15, 0.82)';
+      ctx.fillRect(x - textW / 2, y - 20, textW, 15);
+      ctx.strokeStyle = e.armor > 0 ? 'rgba(151,170,176,0.9)' : 'rgba(255,98,103,0.9)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - textW / 2, y - 20, textW, 15);
+      ctx.fillStyle = '#fff6e3';
+      ctx.fillText(label, x, y - 9);
+    }
+    ctx.restore();
   }
 
   /* ---------------- 功能定义 ---------------- */
@@ -378,58 +455,116 @@
 
   /* ---------------- 功能实现 ---------------- */
 
-  function exportSave() {
-    const keys = ['eibon.meta.v1', 'eibon.campaign.v2', 'eibon.deck.v1'];
-    const payload = {};
-    for (const k of keys) {
+  const SAVE_KEYS = ['eibon.meta.v1', 'eibon.campaign.v2', 'eibon.deck.v1'];
+
+  function collectSaves() {
+    const data = {};
+    for (const key of SAVE_KEYS) {
       try {
-        payload[k] = localStorage.getItem(k);
+        data[key] = localStorage.getItem(key);
       } catch (e) {
-        payload[k] = null;
+        data[key] = null;
       }
     }
-    const json = JSON.stringify({ version: 1, savedAt: Date.now(), data: payload }, null, 2);
-    try {
-      const host = window.EibonSave;
-      if (host && host.write) {
-        const ok = host.write(json);
-        toast(ok ? '存档已导出到 Download/eibon-save-backup.json' : '导出失败');
-        return;
+    return data;
+  }
+
+  function applySaves(data) {
+    let applied = 0;
+    for (const key of SAVE_KEYS) {
+      const value = data[key];
+      try {
+        if (value != null && value !== '') {
+          localStorage.setItem(key, value);
+          applied++;
+        } else {
+          localStorage.removeItem(key);
+        }
+      } catch (e) {
+        /* 单键失败继续 */
       }
-    } catch (e) {
-      /* 回退到剪贴板 */
     }
-    try {
-      navigator.clipboard.writeText(json);
-      toast('存档已复制到剪贴板');
-    } catch (e) {
-      toast('导出失败');
+    return applied;
+  }
+
+  function exportSave() {
+    const host = window.EibonBridge ? window.EibonBridge('EibonSave') : window.EibonSave;
+    if (!host || !host.exportEncrypted) {
+      toast('当前环境不支持加密导出');
+      return;
+    }
+    const payload = JSON.stringify({
+      app: 'eibon-port',
+      version: 1,
+      savedAt: Date.now(),
+      data: collectSaves()
+    });
+
+    const encrypted = host.exportEncrypted(payload);
+    if (!encrypted) {
+      toast('加密失败');
+      return;
+    }
+    const path = host.saveToFile(encrypted);
+    if (path) {
+      toast('存档已加密导出：' + path);
+    } else {
+      toast('写入文件失败');
     }
   }
 
   function importSave() {
-    let raw = '';
-    try {
-      const host = window.EibonSave;
-      if (host && host.read) raw = host.read();
-    } catch (e) {
-      raw = '';
+    const host = window.EibonBridge ? window.EibonBridge('EibonSave') : window.EibonSave;
+    if (!host) {
+      toast('当前环境不支持导入');
+      return;
     }
-    if (!raw) {
-      toast('没有找到存档备份文件');
+    // 优先读取应用私有目录里的最近备份，没有则弹文件选择器
+    if (host.hasInternal && host.hasInternal()) {
+      const useInternal = window.confirm('检测到上次导出的存档备份，是否直接导入？\n点取消可改为手动选择文件。');
+      if (useInternal) {
+        applyEncrypted(host.readInternal ? host.readInternal() : '');
+        return;
+      }
+    }
+    if (host.pickFile) {
+      toast('请选择 .eibm 存档文件');
+      host.pickFile();
+    } else {
+      toast('无法打开文件选择器');
+    }
+  }
+
+  /** 解密并应用，失败给出明确原因 */
+  function applyEncrypted(base64) {
+    if (!base64) {
+      toast('未读取到文件内容');
+      return;
+    }
+    const host = window.EibonBridge ? window.EibonBridge('EibonSave') : window.EibonSave;
+    const plain = host && host.importEncrypted ? host.importEncrypted(base64) : '';
+    if (!plain) {
+      toast('解密失败：文件损坏、被篡改，或来自其他设备');
       return;
     }
     try {
-      const parsed = JSON.parse(raw);
+      const parsed = JSON.parse(plain);
       const data = parsed.data || parsed;
-      for (const k of Object.keys(data)) {
-        if (data[k] != null) localStorage.setItem(k, data[k]);
+      const applied = applySaves(data);
+      if (!applied) {
+        toast('存档为空，未写入任何数据');
+        return;
       }
-      toast('存档已恢复，正在重新载入…');
-      setTimeout(() => location.reload(), 700);
+      toast(`已导入 ${applied} 项存档，正在重新载入…`);
+      setTimeout(() => location.reload(), 800);
     } catch (e) {
-      toast('备份文件格式不正确');
+      toast('存档内容解析失败');
     }
+  }
+
+  /** 由 MainActivity 在文件选择后回调 */
+  function onSaveFilePicked(base64) {
+    applyEncrypted(base64);
   }
 
   function snapshotRun() {
@@ -1006,6 +1141,7 @@
     open: openPanel,
     close: closePanel,
     handleBack,
+    onSaveFilePicked,
     toast
   };
 
