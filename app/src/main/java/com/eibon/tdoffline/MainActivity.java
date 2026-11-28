@@ -1,9 +1,13 @@
 package com.eibon.tdoffline;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -21,6 +25,8 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import java.io.ByteArrayInputStream;
 
@@ -31,18 +37,21 @@ import java.io.ByteArrayInputStream;
  * 因此用 WebViewAssetLoader 把 APK 内 assets/www 映射到 https 虚拟主机，
  * 游戏得到正常同源 https 环境，localStorage / fetch / module 全部照常工作，且完全不出网。
  *
- * 注入顺序很重要：perf.js 必须在游戏脚本之前执行，才能改写 devicePixelRatio。
- * 做法是在 index.html 里把它放在 entry.mjs 之前。
+ * 注入顺序：index.html 里 perf.js 必须在游戏脚本之前，才能改写 devicePixelRatio。
  */
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "Eibon";
     static final String HOST = "https://appassets.androidplatform.net/";
-    /** 与线上完全一致的路径前缀，避免任何相对路径失效 */
     static final String GAME_BASE = HOST + "eibon-tower-defense/";
+    /** 存档文件选择请求码 */
+    static final int REQUEST_PICK_SAVE = 1001;
+    /** 存储权限请求码 */
+    private static final int REQUEST_STORAGE = 1002;
 
     private WebView webView;
     private OfflineAssetLoader assetLoader;
+    private SaveBackup saveBackup;
     private SharedPreferences prefs;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -55,12 +64,13 @@ public class MainActivity extends AppCompatActivity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         applyImmersive();
 
+        requestStoragePermissionIfNeeded();
+
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF182B24);
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(24, 43, 36));
-        // 硬件层加速：整页走 GPU 合成
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -71,7 +81,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(false);
+        settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setLoadWithOverviewMode(true);
@@ -86,6 +96,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         assetLoader = new OfflineAssetLoader(this);
+        saveBackup = new SaveBackup(this, this);
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -100,7 +111,6 @@ public class MainActivity extends AppCompatActivity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
                 if (!url.startsWith(HOST)) {
-                    // 任何外部请求直接掐断：保证完美离线，也不会外发隐私
                     Log.w(TAG, "BLOCKED " + url);
                     return new WebResourceResponse("text/plain", "utf-8",
                             new ByteArrayInputStream(new byte[0]));
@@ -120,13 +130,61 @@ public class MainActivity extends AppCompatActivity {
         // 三个桥：MOD 状态、设备档位、存档备份
         webView.addJavascriptInterface(new ModBridge(this, prefs), "EibonModHost");
         webView.addJavascriptInterface(new DeviceProfile(this), "EibonDevice");
-        webView.addJavascriptInterface(new SaveBackup(this, prefs), "EibonSave");
+        webView.addJavascriptInterface(saveBackup, "EibonSave");
 
         if (savedInstanceState == null) {
             webView.loadUrl(GAME_BASE + "index.html");
         } else {
             webView.restoreState(savedInstanceState);
         }
+    }
+
+    /** Android 9 及以下写公共目录需要运行时授权 */
+    private void requestStoragePermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) return;
+        String perm = Manifest.permission.WRITE_EXTERNAL_STORAGE;
+        if (ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) return;
+        ActivityCompat.requestPermissions(this, new String[]{perm}, REQUEST_STORAGE);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_STORAGE) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            Log.i(TAG, "storage permission granted=" + granted);
+        }
+    }
+
+    /** 文件选择结果回传给页面 */
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_PICK_SAVE) return;
+
+        String base64 = "";
+        if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            base64 = saveBackup.readUriBase64(uri);
+        }
+        String js = "(function(){try{if(window.EibonMod&&window.EibonMod.onSaveFilePicked)"
+                + "window.EibonMod.onSaveFilePicked(" + jsString(base64) + ");}catch(e){}})()";
+        webView.evaluateJavascript(js, null);
+    }
+
+    private static String jsString(String value) {
+        if (value == null) return "''";
+        StringBuilder sb = new StringBuilder("'");
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\'' || c == '\\') sb.append('\\').append(c);
+            else if (c == '\n') sb.append("\\n");
+            else if (c == '\r') sb.append("\\r");
+            else sb.append(c);
+        }
+        return sb.append("'").toString();
     }
 
     private void applyImmersive() {
@@ -152,7 +210,6 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        // 交给游戏处理：MOD 面板 / 游戏内弹窗优先，其次才是退出
         webView.evaluateJavascript(
                 "(function(){try{if(window.EibonMod&&window.EibonMod.handleBack){return window.EibonMod.handleBack();}"
                         + "var g=window.EibonUI&&window.EibonUI.getGame&&window.EibonUI.getGame();"
