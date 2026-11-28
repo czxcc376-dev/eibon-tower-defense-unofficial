@@ -31,9 +31,8 @@ import java.io.ByteArrayInputStream;
  * 因此用 WebViewAssetLoader 把 APK 内 assets/www 映射到 https 虚拟主机，
  * 游戏得到正常同源 https 环境，localStorage / fetch / module 全部照常工作，且完全不出网。
  *
- * MOD 运行时以普通 <script> 形式随 play.html 一起加载
- * （assets/www/eibon-tower-defense/_mod/mod.js），保证在游戏脚本之后执行，
- * 能拿到 window.EibonTD 与 window.EibonUI。
+ * 注入顺序很重要：perf.js 必须在游戏脚本之前执行，才能改写 devicePixelRatio。
+ * 做法是在 index.html 里把它放在 entry.mjs 之前。
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -61,6 +60,8 @@ public class MainActivity extends AppCompatActivity {
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(24, 43, 36));
+        // 硬件层加速：整页走 GPU 合成
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -78,9 +79,11 @@ public class MainActivity extends AppCompatActivity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setTextZoom(100);
-        // 允许从 https 虚拟主机读取本地打包资源
         settings.setAllowFileAccessFromFileURLs(true);
         settings.setAllowUniversalAccessFromFileURLs(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            settings.setOffscreenPreRaster(true);
+        }
 
         assetLoader = new OfflineAssetLoader(this);
 
@@ -114,7 +117,10 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // 三个桥：MOD 状态、设备档位、存档备份
         webView.addJavascriptInterface(new ModBridge(this, prefs), "EibonModHost");
+        webView.addJavascriptInterface(new DeviceProfile(this), "EibonDevice");
+        webView.addJavascriptInterface(new SaveBackup(this, prefs), "EibonSave");
 
         if (savedInstanceState == null) {
             webView.loadUrl(GAME_BASE + "index.html");
@@ -146,7 +152,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        // 交给游戏处理：MOD 菜单 / 游戏内弹窗优先，其次才是退出
+        // 交给游戏处理：MOD 面板 / 游戏内弹窗优先，其次才是退出
         webView.evaluateJavascript(
                 "(function(){try{if(window.EibonMod&&window.EibonMod.handleBack){return window.EibonMod.handleBack();}"
                         + "var g=window.EibonUI&&window.EibonUI.getGame&&window.EibonUI.getGame();"
