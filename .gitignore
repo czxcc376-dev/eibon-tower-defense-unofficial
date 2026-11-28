@@ -16,3 +16,6 @@ missing.txt
 blob_cache.json
 __pycache__/
 *.pyc
+runs.json
+job.json
+buildlog*.txt
