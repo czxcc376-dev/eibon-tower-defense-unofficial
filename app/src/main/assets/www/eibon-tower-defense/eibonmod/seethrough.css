@@ -1,0 +1,14 @@
+/* 战场透视叠加层 */
+
+.eibon-mod-seethrough {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.eibon-mod-seethrough[hidden] {
+  display: none !important;
+}
