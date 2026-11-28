@@ -1,0 +1,12 @@
+/* 触屏撤回模式下的当前格高亮 */
+
+.eibon-touch-highlight {
+  position: fixed;
+  z-index: 8700;
+  border-radius: 10px;
+  border: 2px solid rgba(0, 207, 194, 0.9);
+  background: rgba(0, 207, 194, 0.16);
+  box-shadow: 0 0 14px rgba(0, 207, 194, 0.5);
+  pointer-events: none;
+  transform: translateZ(0);
+}
