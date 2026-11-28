@@ -2,12 +2,14 @@
  * 移植层稳健性补丁，运行在 play.html（游戏文档）内。
  *
  * 1. 隐藏离线不可用的「游玩名册」入口
- * 2. 进入战斗前自动备份存档
+ * 2. 进入战斗前自动加密备份存档（走新的 EibonSave 接口）
  * 3. 触屏撤回模式下高亮当前格
  */
 (() => {
   'use strict';
   if (window.EibonPortFix) return;
+
+  const SAVE_KEYS = ['eibon.meta.v1', 'eibon.campaign.v2', 'eibon.deck.v1'];
 
   /* ---------------- 1. 离线名册 ---------------- */
 
@@ -22,39 +24,48 @@
     if (scene && !scene.hidden) scene.hidden = true;
   }
 
-  /* ---------------- 2. 存档自动备份 ---------------- */
+  /* ---------------- 2. 自动加密备份 ---------------- */
 
-  const SAVE_KEYS = ['eibon.meta.v1', 'eibon.campaign.v2', 'eibon.deck.v1'];
   let lastBackupAt = 0;
 
   function backupSaves(force) {
     const now = Date.now();
-    if (!force && now - lastBackupAt < 20000) return;
-    lastBackupAt = now;
+    if (!force && now - lastBackupAt < 30000) return;
 
     const data = {};
+    let hasAny = false;
     for (const key of SAVE_KEYS) {
       try {
-        data[key] = localStorage.getItem(key);
+        const value = localStorage.getItem(key);
+        data[key] = value;
+        if (value) hasAny = true;
       } catch (e) {
         data[key] = null;
       }
     }
-    if (!Object.values(data).some((v) => v)) return;
+    if (!hasAny) return;
 
-    const payload = JSON.stringify({ version: 1, savedAt: now, data }, null, 2);
+    const host = window.EibonBridge ? window.EibonBridge('EibonSave') : window.EibonSave;
+    if (!host || !host.exportEncrypted || !host.saveToFile) return;
+
     try {
-      const host = window.EibonSave;
-      if (host && host.write) host.write(payload);
+      const payload = JSON.stringify({
+        app: 'eibon-port',
+        version: 1,
+        auto: true,
+        savedAt: now,
+        data
+      });
+      const encrypted = host.exportEncrypted(payload);
+      if (!encrypted) return;
+      const path = host.saveToFile(encrypted);
+      if (path) lastBackupAt = now;
     } catch (e) {
-      /* 无原生桥时忽略 */
+      /* 备份失败不影响游戏 */
     }
   }
 
   function watchBattleStart() {
-    // 用 MutationObserver 观察战斗界面出现，而不是轮询
-    const target = document.querySelector('.game-shell');
-    if (!target) return;
     let wasRunning = false;
     setInterval(() => {
       try {
@@ -77,7 +88,7 @@
     highlight = document.createElement('div');
     highlight.className = 'eibon-touch-highlight';
     highlight.hidden = true;
-    document.body.appendChild(highlight);
+    (window.EibonPortLayer || document.body).appendChild(highlight);
     return highlight;
   }
 
@@ -103,7 +114,8 @@
     const isShovelMode = () => {
       try {
         const btn = document.getElementById('shovel-button');
-        return btn ? btn.getAttribute('aria-pressed') === 'true' || btn.classList.contains('active') : false;
+        if (!btn) return false;
+        return btn.getAttribute('aria-pressed') === 'true' || btn.classList.contains('active');
       } catch (e) {
         return false;
       }
@@ -137,33 +149,39 @@
 
   function boot() {
     hideLedger();
-    // 名册脚本可能在之后才插入，用 observer 兜底
     const observer = new MutationObserver(hideLedger);
     observer.observe(document.body, { childList: true, subtree: true });
 
     watchBattleStart();
     installTouchPreview();
 
-    // 启动时若有备份但本地为空，提示恢复
+    // 启动时本地为空但有备份，提示恢复
     setTimeout(() => {
       try {
-        const host = window.EibonSave;
-        if (!host || !host.exists) return;
+        const host = window.EibonBridge ? window.EibonBridge('EibonSave') : window.EibonSave;
+        if (!host || !host.hasInternal || !host.hasInternal()) return;
         const hasLocal = SAVE_KEYS.some((k) => localStorage.getItem(k));
-        if (!hasLocal && host.exists()) {
-          const ok = window.confirm('检测到本地存档备份，是否恢复？');
-          if (ok) {
-            const raw = host.read();
-            if (raw) {
-              const parsed = JSON.parse(raw);
-              const data = parsed.data || parsed;
-              for (const k of Object.keys(data)) {
-                if (data[k] != null) localStorage.setItem(k, data[k]);
-              }
-              location.reload();
-            }
+        if (hasLocal) return;
+
+        const ok = window.confirm('检测到加密存档备份，是否恢复？');
+        if (!ok) return;
+
+        const raw = host.readInternal ? host.readInternal() : '';
+        const plain = raw && host.importEncrypted ? host.importEncrypted(raw) : '';
+        if (!plain) {
+          window.alert('备份解密失败：文件损坏或来自其他设备。');
+          return;
+        }
+        const parsed = JSON.parse(plain);
+        const data = parsed.data || parsed;
+        let applied = 0;
+        for (const key of SAVE_KEYS) {
+          if (data[key]) {
+            localStorage.setItem(key, data[key]);
+            applied++;
           }
         }
+        if (applied) location.reload();
       } catch (e) {
         /* 忽略 */
       }
