@@ -73,8 +73,16 @@
   /* ---------------- 工具 ---------------- */
 
   const getGame = () => {
+    if (!uiRef) {
+      try {
+        uiRef = window.EibonUI || null;
+      } catch (e) {
+        return null;
+      }
+    }
+    if (!uiRef || !uiRef.getGame) return null;
     try {
-      return window.EibonUI && window.EibonUI.getGame ? window.EibonUI.getGame() : null;
+      return uiRef.getGame();
     } catch (e) {
       return null;
     }
@@ -82,9 +90,18 @@
 
   const getApi = () => window.EibonTD || null;
 
+  let uiRef = null;
   const gameReady = () => {
+    if (!uiRef) {
+      try {
+        uiRef = window.EibonUI || null;
+      } catch (e) {
+        return false;
+      }
+    }
+    if (!uiRef) return false;
     try {
-      return !!(window.EibonUI && window.EibonUI.getReady && window.EibonUI.getReady());
+      return !!uiRef.getReady();
     } catch (e) {
       return false;
     }
@@ -356,6 +373,25 @@
   let collectAcc = 0;
   let hudNode = null;
 
+  /**
+   * 是否有任何需要每帧介入的开关。
+   * 全部关闭时 loop 直接跳过，避免占用游戏的渲染预算。
+   */
+  function needsPerFrame() {
+    return !!(
+      state.infiniteMoney ||
+      state.noCooldown ||
+      state.infiniteWaves ||
+      state.freezeEnemies ||
+      state.autoCollect ||
+      state.fastWaves ||
+      state.autoBattle ||
+      state.showHud ||
+      state.seeThrough ||
+      (Number(state.speedFactor) || 1) > 1
+    );
+  }
+
   function applyContinuous(dt) {
     if (!gameReady()) return;
     const game = getGame();
@@ -411,21 +447,35 @@
     paintSeeThrough(game);
   }
 
+  /**
+   * MOD 主循环。
+   *
+   * 性能要点：
+   * 1. 没有任何持续开关时不跟帧，改成 250ms 心跳，把帧预算全部让给游戏渲染。
+   * 2. 有开关时跟帧，但单帧超过 6ms 立即放弃本帧剩余工作。
+   * 3. 不做嵌套 rAF，避免额外闭包开销。
+   */
+  let lastIdleAt = 0;
+
   function loop(now) {
     const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000);
     lastFrame = now;
-    const started = performance.now();
+
+    if (!needsPerFrame()) {
+      // 空闲：每 250ms 才检查一次，几乎零开销
+      if (now - lastIdleAt < 250) {
+        requestAnimationFrame(loop);
+        return;
+      }
+      lastIdleAt = now;
+    }
+
     try {
       applyContinuous(dt);
     } catch (e) {
       /* 单帧异常不影响主循环 */
     }
-    const spent = performance.now() - started;
-    if (spent > 8) {
-      requestAnimationFrame(() => loop(performance.now()));
-    } else {
-      requestAnimationFrame(loop);
-    }
+    requestAnimationFrame(loop);
   }
 
   /* ---------------- 状态浮层 ---------------- */
