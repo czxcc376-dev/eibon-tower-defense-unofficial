@@ -76,7 +76,7 @@
       } catch (e) {
         /* 忽略 */
       }
-    }, 1500);
+    }, 2000);
   }
 
   /* ---------------- 3. 触屏撤回高亮 ---------------- */
@@ -149,7 +149,16 @@
 
   function boot() {
     hideLedger();
-    const observer = new MutationObserver(hideLedger);
+    // 同样防自触发：hideLedger 会改样式，节流到下一帧执行
+    let ledgerScheduled = false;
+    const observer = new MutationObserver(() => {
+      if (ledgerScheduled) return;
+      ledgerScheduled = true;
+      requestAnimationFrame(() => {
+        ledgerScheduled = false;
+        hideLedger();
+      });
+    });
     observer.observe(document.body, { childList: true, subtree: true });
 
     watchBattleStart();
