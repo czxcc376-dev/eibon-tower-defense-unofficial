@@ -117,6 +117,7 @@ public class MainActivity extends AppCompatActivity {
         // 两个桥：MOD 状态、设备档位
         webView.addJavascriptInterface(new ModBridge(this, prefs), "EibonModHost");
         webView.addJavascriptInterface(new DeviceProfile(this), "EibonDevice");
+        webView.addJavascriptInterface(new HostBridge(this), "EibonHost");
 
         if (savedInstanceState == null) {
             webView.loadUrl(GAME_BASE + "index.html");
@@ -148,13 +149,16 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
+        // 返回键完全交给页面处理：页面按层级逐层回退，主菜单时弹退出确认。
+        // 页面返回 'exit' 才真正退出应用。
         webView.evaluateJavascript(
-                "(function(){try{if(window.EibonMod&&window.EibonMod.handleBack){return window.EibonMod.handleBack();}"
-                        + "var g=window.EibonUI&&window.EibonUI.getGame&&window.EibonUI.getGame();"
-                        + "if(g&&g.phase==='running'){window.EibonUI.home();return 'menu';}}catch(e){}"
+                "(function(){try{"
+                        + "if(window.EibonMod&&window.EibonMod.handleBack){return window.EibonMod.handleBack();}"
+                        + "if(window.EibonNav&&window.EibonNav.handleBack){return window.EibonNav.handleBack();}"
+                        + "}catch(e){}"
                         + "return 'exit';})()",
                 value -> {
-                    if (value == null || value.contains("exit")) finish();
+                    if (value != null && value.contains("exit")) finish();
                 });
     }
 
