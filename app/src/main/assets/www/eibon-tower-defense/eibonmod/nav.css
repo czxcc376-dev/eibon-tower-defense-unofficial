@@ -1,0 +1,103 @@
+/* 退出确认弹窗 —— iOS 风格。 */
+
+.eibon-quit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-sizing: border-box;
+  animation: eibon-quit-fade 0.2s ease;
+}
+
+.eibon-quit-overlay[hidden] {
+  display: none !important;
+}
+
+@keyframes eibon-quit-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.eibon-quit-box {
+  width: min(300px, 100%);
+  padding: 22px 18px 16px;
+  border-radius: 20px;
+  background: rgba(44, 44, 48, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: #fff;
+  text-align: center;
+  box-sizing: border-box;
+  font-family: -apple-system, 'SF Pro Text', 'PingFang SC', sans-serif;
+  animation: eibon-quit-pop 0.26s cubic-bezier(0.32, 1.4, 0.5, 1);
+}
+
+@keyframes eibon-quit-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.eibon-quit-title {
+  margin: 0 0 8px;
+  font: 600 17px/1.3 -apple-system, 'SF Pro Display', 'PingFang SC', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.eibon-quit-text {
+  margin: 0 0 20px;
+  font: 400 13px/1.55 -apple-system, 'PingFang SC', sans-serif;
+  color: rgba(255, 255, 255, 0.66);
+  word-break: break-word;
+}
+
+.eibon-quit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.eibon-quit-btn {
+  flex: 1 1 0;
+  min-height: 44px;
+  border: none;
+  border-radius: 12px;
+  font: 600 15px/1 -apple-system, 'PingFang SC', sans-serif;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+
+.eibon-quit-btn:active {
+  transform: scale(0.95);
+  filter: brightness(1.2);
+}
+
+.eibon-quit-cancel {
+  background: rgba(118, 118, 128, 0.32);
+  color: #fff;
+}
+
+.eibon-quit-confirm {
+  background: #ff453a;
+  color: #fff;
+}
+
+/* 减少动效 */
+.reduce-motion .eibon-quit-overlay,
+.reduce-motion .eibon-quit-box {
+  animation: none;
+}
+
+.reduce-motion .eibon-quit-btn {
+  transition: none;
+}
