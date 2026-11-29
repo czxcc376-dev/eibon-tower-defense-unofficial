@@ -41,9 +41,14 @@ jobs:
           for id in genesis delay cover burn star stain surplus discord; do
             test -f "$G/assets/reaction-icons-premium/$id.svg" || { echo "MISSING icon $id"; fail=1; }
           done
-          for f in layer.js mod.js mod.css perf.js watermark.js watermark.css portfix.js seethrough.css; do
+          for f in layer.js mod.js mod.css perf.js watermark.js watermark.css portfix.js seethrough.css nav.js nav.css touch.js; do
             test -f "$G/eibonmod/$f" || { echo "MISSING eibonmod/$f"; fail=1; }
           done
+          for id in cat medkit cleanse lamp reserve durability zero; do
+            test -f "$G/assets/pop-ui-v2/shop-$id.png" || { echo "MISSING shop-$id"; fail=1; }
+          done
+          test -f "$G/assets/cool-antique-v1/float-seat.png" || { echo "MISSING float-seat"; fail=1; }
+          test -f "$G/assets/encounter-depth-v1/cargo-cable.png" || { echo "MISSING cargo-cable"; fail=1; }
           if [ "$fail" -ne 0 ]; then exit 1; fi
           echo "checkout assets OK"
 
@@ -63,9 +68,10 @@ jobs:
           unzip -l $APK | grep -q "assets/attributes/light.webp" || { echo "MISSING attributes"; fail=1; }
           unzip -l $APK | grep -q "environment-arachne.png" || { echo "MISSING environment"; fail=1; }
           unzip -l $APK | grep -q "reaction-icons-premium/genesis.svg" || { echo "MISSING icons"; fail=1; }
-          for f in watermark.js perf.js mod.js layer.js portfix.js; do
+          for f in watermark.js perf.js mod.js layer.js portfix.js nav.js touch.js; do
             unzip -l $APK | grep -q "eibonmod/$f" || { echo "MISSING eibonmod/$f"; fail=1; }
           done
+          unzip -l $APK | grep -q "pop-ui-v2/shop-zero.png" || { echo "MISSING shop icons"; fail=1; }
           unzip -l $APK | grep -q "mipmap-xxxhdpi" || echo "note: icons under res/"
           if [ "$fail" -ne 0 ]; then exit 1; fi
           echo "APK verification passed"
