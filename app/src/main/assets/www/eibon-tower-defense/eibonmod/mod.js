@@ -1076,6 +1076,7 @@
   /* ---------------- 返回键 ---------------- */
 
   function handleBack() {
+    // 优先处理 MOD 自己的两层
     if (textPanel && !textPanel.hidden) {
       textPanel.hidden = true;
       return 'handled';
@@ -1083,6 +1084,10 @@
     if (panel && !panel.sheet.hidden) {
       closePanel();
       return 'handled';
+    }
+    // 其余层级交给导航模块
+    if (window.EibonNav && window.EibonNav.handleBack) {
+      return window.EibonNav.handleBack();
     }
     return 'exit';
   }
@@ -1123,6 +1128,7 @@
     },
     open: openPanel,
     close: closePanel,
+    isOpen: () => !!(panel && !panel.sheet.hidden),
     handleBack,
     toast
   };
