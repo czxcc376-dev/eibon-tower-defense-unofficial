@@ -150,20 +150,33 @@
   let lowStreak = 0;
   let highStreak = 0;
 
+  /**
+   * 帧率采样。
+   * 只在自动档位且还没降到底时采样，避免长期占用一个 rAF 回调槽。
+   */
   function tickFrame(now) {
     if (lastFrame) {
       const delta = now - lastFrame;
-      if (delta > 0 && delta < 1000) samples.push(delta);
-      if (samples.length > 60) samples.shift();
+      if (delta > 0 && delta < 1000) {
+        samples.push(delta);
+        if (samples.length > 40) samples.shift();
+      }
     }
     lastFrame = now;
+
+    // 手动档位或已降到最低，停止采样
+    const stop = !state.auto || (state.drops >= 2 && ORDER.indexOf(state.tier) === 0);
+    if (stop) {
+      lastFrame = 0;
+      return;
+    }
     requestAnimationFrame(tickFrame);
   }
 
   function median(list) {
     if (!list.length) return 0;
-    const sorted = [...list].sort((a, b) => a - b);
-    return sorted[Math.floor(sorted.length / 2)];
+    const sorted = list.slice().sort((a, b) => a - b);
+    return sorted[sorted.length >> 1];
   }
 
   function evaluate() {
@@ -231,6 +244,6 @@
   if (!state.reason || state.reason === '未初始化') state.reason = '浏览器兜底判定';
 
   installDprHook();
-  requestAnimationFrame(tickFrame);
-  setInterval(evaluate, 2000);
+  if (state.auto) requestAnimationFrame(tickFrame);
+  setInterval(evaluate, 3000);
 })();
