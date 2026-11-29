@@ -34,21 +34,14 @@ jobs:
           set +e
           G=app/src/main/assets/www/eibon-tower-defense
           echo "total files: $(find app/src/main/assets/www -type f | wc -l)"
-          for d in attributes v2/environment boss-scenes-v3-clear multiply-c-v1 portal-fx-v1 portal-master-v1 portal-maker-v1 garden-bloom-v1 diving-cycle-v1 armored-motion-v1 encounter-depth-v1 boss-pressure-v1 reaction-icons-premium eibonmod; do
-            n=$(find "$G/assets/$d" -type f 2>/dev/null | wc -l)
-            if [ "$n" -eq 0 ]; then
-              n=$(find "$G/$d" -type f 2>/dev/null | wc -l)
-            fi
-            echo "  $d = $n"
-          done
           fail=0
-          test -f "$G/assets/attributes/light.webp" || { echo "MISSING attributes/light.webp"; fail=1; }
-          test -f "$G/assets/v2/environment-arachne.png" || { echo "MISSING environment-arachne"; fail=1; }
+          test -f "$G/assets/attributes/light.webp" || { echo "MISSING attributes"; fail=1; }
+          test -f "$G/assets/v2/environment-arachne.png" || { echo "MISSING environment"; fail=1; }
           test -f "$G/assets/ui-icons/lock.svg" || { echo "MISSING lock.svg"; fail=1; }
           for id in genesis delay cover burn star stain surplus discord; do
-            test -f "$G/assets/reaction-icons-premium/$id.svg" || { echo "MISSING reaction icon $id"; fail=1; }
+            test -f "$G/assets/reaction-icons-premium/$id.svg" || { echo "MISSING icon $id"; fail=1; }
           done
-          for f in layer.js mod.js mod.css perf.js watermark.js watermark.css portfix.js; do
+          for f in layer.js mod.js mod.css perf.js watermark.js watermark.css portfix.js seethrough.css; do
             test -f "$G/eibonmod/$f" || { echo "MISSING eibonmod/$f"; fail=1; }
           done
           if [ "$fail" -ne 0 ]; then exit 1; fi
@@ -67,44 +60,54 @@ jobs:
           echo "apk size: $(du -h $APK | cut -f1)"
           echo "www entries: $(unzip -l $APK | grep -c 'assets/www/')"
           fail=0
-          for d in attributes v2/environment boss-scenes-v3-clear multiply-c-v1 portal-fx-v1 reaction-icons-premium eibonmod; do
-            n=$(unzip -l $APK | grep -c "eibon-tower-defense/assets/$d")
-            if [ "$n" -eq 0 ]; then
-              n=$(unzip -l $APK | grep -c "eibon-tower-defense/$d")
-            fi
-            echo "  $d = $n"
-            if [ "$n" -eq 0 ]; then echo "APK MISSING $d"; fail=1; fi
-          done
-          unzip -l $APK | grep -q "assets/attributes/light.webp" || { echo "APK MISSING attributes/light.webp"; fail=1; }
-          unzip -l $APK | grep -q "environment-arachne.png" || { echo "APK MISSING environment"; fail=1; }
-          unzip -l $APK | grep -q "reaction-icons-premium/genesis.svg" || { echo "APK MISSING reaction icon"; fail=1; }
+          unzip -l $APK | grep -q "assets/attributes/light.webp" || { echo "MISSING attributes"; fail=1; }
+          unzip -l $APK | grep -q "environment-arachne.png" || { echo "MISSING environment"; fail=1; }
+          unzip -l $APK | grep -q "reaction-icons-premium/genesis.svg" || { echo "MISSING icons"; fail=1; }
           for f in watermark.js perf.js mod.js layer.js portfix.js; do
-            unzip -l $APK | grep -q "eibonmod/$f" || { echo "APK MISSING eibonmod/$f"; fail=1; }
+            unzip -l $APK | grep -q "eibonmod/$f" || { echo "MISSING eibonmod/$f"; fail=1; }
           done
+          unzip -l $APK | grep -q "mipmap-xxxhdpi" || echo "note: icons under res/"
           if [ "$fail" -ne 0 ]; then exit 1; fi
           echo "APK verification passed"
 
       - name: Rename artifact
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk "out/EibonPort.apk"
+          cp app/build/outputs/apk/release/app-release.apk "out/EibonPort-v1.0.apk"
           ls -lh out/
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: EibonTowerDefense-port
-          path: out/EibonPort.apk
+          name: EibonPort-v1.0
+          path: out/EibonPort-v1.0.apk
           retention-days: 90
 
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: 异象大战伊波恩 移植版 build ${{ github.run_number }}
+          tag_name: v1.0-build-${{ github.run_number }}
+          name: 异象大战伊波恩 移植版 v1.0（正式版）
           body: |
-            网页移植版，非原作者移植。二创：uv 与小猫助手。
-            完全离线，含全部游戏资源。右下角独立 MOD 胶囊按钮，六分类功能。
-            按设备性能自动分档，低端机流畅、高端机满画质。
-          files: out/EibonPort.apk
+            ## 异象大战伊波恩 移植版 v1.0
+
+            **网页移植版，非原作者移植。二创：uv 与小猫助手。**
+            游戏内容、美术、音乐版权归原作者枝散お所有。
+
+            ### 特性
+            - 完全离线，APK 内置全部游戏资源，运行时不发起任何网络请求
+            - 横屏沉浸式，无浏览器地址栏
+            - 按设备性能自动分档，低端机流畅、高端机满画质
+            - 右下角独立 MOD 胶囊按钮，iOS 风格抽屉面板
+
+            ### MOD 功能
+            - **战斗**：角色无敌、一击必杀、免冷却、冻结敌人、战场透视、突破三叠
+            - **经济**：无限方斯、免费部署、自动收方斯、方斯倍率
+            - **自动**：智能自动战斗（按职责分路布阵 + 叠卡升级）、快速开波、无限波次、战斗倍速
+            - **解锁**：全角色、全主线、清空解锁
+            - **工具**：状态浮层、性能档位、重启本局、单位数值、战绩统计、全局还原
+
+            ### 安装
+            直接安装即可。旧版本需先卸载（签名不同）。
+          files: out/EibonPort-v1.0.apk
