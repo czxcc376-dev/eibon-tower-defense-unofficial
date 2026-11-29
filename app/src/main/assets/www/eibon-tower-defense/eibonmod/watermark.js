@@ -163,13 +163,31 @@
 
   function boot() {
     refresh();
-    const observer = new MutationObserver(refresh);
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['hidden', 'class']
-    });
+
+    // 防自触发：refresh() 本身会改 DOM，若直接监听 subtree+attributes 会无限递归，
+    // 把主线程占满，表现为「动画还在动但加载卡住」。
+    // 这里用节流 + 标志位：执行期间不再入队，且合并到下一帧。
+    let scheduled = false;
+    let running = false;
+
+    const schedule = () => {
+      if (scheduled || running) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        running = true;
+        try {
+          refresh();
+        } finally {
+          running = false;
+        }
+      });
+    };
+
+    const observer = new MutationObserver(schedule);
+    // 只监听子节点增删，不监听属性变化，进一步降低触发频率
+    observer.observe(document.body, { childList: true, subtree: true });
+
     setTimeout(showSplash, 900);
   }
 
