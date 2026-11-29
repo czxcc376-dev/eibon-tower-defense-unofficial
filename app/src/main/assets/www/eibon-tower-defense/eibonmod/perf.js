@@ -1,14 +1,13 @@
 /*
  * 设备自适应性能。
  *
- * 核心发现：游戏 fitBattlefield() 里 `denseRendering` 声明后从未赋值，恒为 false，
+ * 核心发现：游戏 fitBattlefield() 里 denseRendering 声明后从未赋值，恒为 false，
  * 使画布像素比上限一直按 2073600 像素（约 1920×1080）计算，低端机每帧按这个分辨率重绘。
  *
  * 本模块在游戏脚本执行前重定义 window.devicePixelRatio 的 getter，
  * 返回「真实 DPR × 档位系数」，从而在不改游戏源码的前提下控制画布分辨率。
  *
- * 档位由原生侧 DeviceProfile 判定（核心数 / 内存 / 分辨率），
- * 再叠加运行时帧率采样做动态调节。
+ * 重要：本脚本必须放在 game.js 之前加载，否则 game.js 初始化时已读到旧 DPR。
  */
 (() => {
   'use strict';
@@ -34,14 +33,13 @@
   /* ---------------- 原生档位 ---------------- */
 
   function nativeTier() {
-    // 优先本窗口的桥；iframe 内不可见时回退到父窗口
     const bridges = [];
     try { if (window.EibonDevice) bridges.push(window.EibonDevice); } catch (e) { /* 忽略 */ }
     try {
       if (window.parent && window.parent !== window && window.parent.EibonDevice) {
         bridges.push(window.parent.EibonDevice);
       }
-    } catch (e) { /* 跨域时忽略 */ }
+    } catch (e) { /* 跨域忽略 */ }
 
     for (const host of bridges) {
       try {
@@ -61,7 +59,7 @@
 
   function guessTier() {
     const cores = navigator.hardwareConcurrency || 4;
-    const mem = navigator.deviceMemory || 0; // GB，部分浏览器不提供
+    const mem = navigator.deviceMemory || 0;
     const pixels = (screen.width || 0) * (screen.height || 0) * (window.devicePixelRatio || 1);
 
     if (cores >= 8 && (mem === 0 || mem >= 6) && pixels >= 2000000) return 'high';
@@ -98,12 +96,36 @@
 
   /* ---------------- 档位切换 ---------------- */
 
+  /**
+   * 切换档位。
+   *
+   * 关键：不能在游戏加载过程中派发 resize。
+   * game.js 的 fitBattlefield() 依赖 getBoundingClientRect()，加载期可能返回 0，
+   * 提前触发会让画布尺寸算错且不再恢复。因此只在游戏就绪后、且尺寸有效时才派发。
+   */
   function setTier(tier, reason) {
     if (!TIERS[tier]) return;
     if (state.tier === tier && !reason) return;
     state.tier = tier;
     if (reason) state.reason = reason;
-    // 让游戏重新计算画布尺寸
+    requestCanvasResize();
+  }
+
+  function gameReady() {
+    try {
+      return !!(window.EibonUI && window.EibonUI.getReady && window.EibonUI.getReady());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function requestCanvasResize() {
+    if (!gameReady()) return;
+    const stage = document.getElementById('stage');
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    // 尺寸无效时不派发，等下一次评估再试
+    if (!rect.width || !rect.height) return;
     try {
       window.dispatchEvent(new Event('resize'));
     } catch (e) {
@@ -151,7 +173,7 @@
     state.fps = Math.round(1000 / m);
 
     if (!state.auto) return;
-    if (state.drops >= 2) return; // 单局最多降 2 次，防抖动
+    if (state.drops >= 2) return;
 
     const index = ORDER.indexOf(state.tier);
 
