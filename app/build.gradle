@@ -10,8 +10,8 @@ android {
         applicationId 'com.eibon.tdoffline'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '4.5-unofficial-1'
+        versionCode 10
+        versionName '4.5-port-1.0'
     }
 
     buildFeatures {
