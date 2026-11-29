@@ -194,6 +194,12 @@
   let hudNode = null;
 
   function applyContinuous(dt) {
+    // 游戏未就绪前不介入，避免干扰加载流程
+    try {
+      if (!window.EibonUI || !window.EibonUI.getReady || !window.EibonUI.getReady()) return;
+    } catch (e) {
+      return;
+    }
     const game = getGame();
     if (!game) return;
 
@@ -231,15 +237,20 @@
         game.waveWait = Math.max(game.waveWait, 6.1);
       }
 
-      // 时间缩放：缩放单步 dt，作用于所有模拟步
-      const scaled = dt * (Number(state.timeScale) || 1);
-      const extra = Math.max(0, Math.round(state.speedFactor) - 1);
+      // 额外推进模拟步。
+      // 注意：游戏自身每帧已在 animate() 里 tick 1~2 次，这里只补差额，
+      // 且上限 9 步，避免设置异常时把一帧撑爆导致卡死。
+      const speed = Math.max(1, Math.min(10, Math.round(Number(state.speedFactor) || 1)));
+      const scale = Math.max(0.25, Math.min(5, Number(state.timeScale) || 1));
+      const extra = Math.max(0, Math.min(9, speed - 1));
       for (let i = 0; i < extra; i++) {
         if (game.phase !== 'running') break;
-        game.tick(scaled);
+        game.tick(dt * scale);
       }
-      // 即使 speedFactor 为 1，时间缩放也要生效
-      if (extra === 0 && scaled !== dt) game.tick(scaled);
+      // 时间缩放小于 1 时不额外 tick（游戏自身已推进），大于 1 才补步
+      if (extra === 0 && scale > 1) {
+        game.tick(dt * (scale - 1));
+      }
 
       if (state.autoBattle) autoDeploy(game);
     }
@@ -282,12 +293,19 @@
   function loop(now) {
     const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000);
     lastFrame = now;
+    const started = performance.now();
     try {
       applyContinuous(dt);
     } catch (e) {
       /* 单帧异常不影响主循环 */
     }
-    requestAnimationFrame(loop);
+    // 单帧预算 8ms，超了就跳一帧，避免拖垮游戏渲染
+    const spent = performance.now() - started;
+    if (spent > 8) {
+      requestAnimationFrame(() => loop(performance.now()));
+    } else {
+      requestAnimationFrame(loop);
+    }
   }
 
   /* ---------------- 状态浮层 ---------------- */
